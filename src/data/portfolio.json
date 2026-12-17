@@ -127,6 +127,12 @@
         "link": "mailto:contact@abishek.in"
       },
       {
+        "name": "Alternate Email",
+        "icon": "📧",
+        "value": "abirajvikram@gmail.com",
+        "link": "mailto:abirajvikram@gmail.com"
+      },
+      {
         "name": "LinkedIn",
         "icon": "💼",
         "value": "linkedin.com/in/abishek-v-p",

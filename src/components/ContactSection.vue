@@ -113,8 +113,8 @@
                 :key="method.name"
                 :href="method.link"
                 class="method-item glass"
-                :target="method.name === 'Email' ? undefined : '_blank'"
-                :rel="method.name === 'Email' ? undefined : 'noopener noreferrer'"
+                :target="method.link.startsWith('mailto:') ? undefined : '_blank'"
+                :rel="method.link.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
               >
                 <div class="method-icon-circle">{{ method.icon }}</div>
                 <div class="method-text">
@@ -158,6 +158,12 @@ export default {
           icon: "📧",
           value: "contact@abishek.in",
           link: "mailto:contact@abishek.in",
+        },
+        {
+          name: "Alternate Email",
+          icon: "📧",
+          value: "abirajvikram@gmail.com",
+          link: "mailto:abirajvikram@gmail.com",
         },
         {
           name: "LinkedIn",
