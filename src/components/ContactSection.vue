@@ -156,12 +156,6 @@ export default {
         {
           name: "Email",
           icon: "📧",
-          value: "contact@abishek.in",
-          link: "mailto:contact@abishek.in",
-        },
-        {
-          name: "Alternate Email",
-          icon: "📧",
           value: "abirajvikram@gmail.com",
           link: "mailto:abirajvikram@gmail.com",
         },

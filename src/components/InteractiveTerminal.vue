@@ -254,8 +254,7 @@ export default {
         case 'contact':
           return `
 <div class="contact-output">
-  <p>• <strong>Email:</strong> <a href="mailto:contact@abishek.in" class="term-link">contact@abishek.in</a></p>
-  <p>• <strong>Alternate Email:</strong> <a href="mailto:abirajvikram@gmail.com" class="term-link">abirajvikram@gmail.com</a></p>
+  <p>• <strong>Email:</strong> <a href="mailto:abirajvikram@gmail.com" class="term-link">abirajvikram@gmail.com</a></p>
   <p>• <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/abishek-v-p/" target="_blank" class="term-link">linkedin.com/in/abishek-v-p</a></p>
   <p>• <strong>GitHub:</strong> <a href="https://github.com/abishekvp" target="_blank" class="term-link">github.com/abishekvp</a></p>
   <p>• <strong>Web Form:</strong> Scroll to <a href="#contact" class="term-link">#contact</a> to send a direct message.</p>
