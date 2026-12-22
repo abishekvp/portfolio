@@ -1,13 +1,13 @@
 {
   "about": {
     "sectionTitle": "About <span class=\"gradient-text\">Me</span>",
-    "sectionSubtitle": "Backend and security engineering at the intersection of identity and infrastructure",
+    "sectionSubtitle": "From the first prototype to software people use every day",
     "bio": {
-      "title": "Software Engineer · Backend & Security",
+      "title": "Software Engineer · Product Builder · Mentor",
       "paragraphs": [
-        "I'm a backend engineer working where security meets infrastructure. At Securden I build parts of a privileged access management product that enterprises rely on: password self-service, directory sync, Just-In-Time access APIs, and plugins that keep secrets out of CI/CD pipelines.",
+        "I work with founders and teams to design web products, connect existing tools and automate manual processes. At Securden, I build software for password recovery, directory sync and secure access to credentials.",
         "During my Computer Science degree at Rajalakshmi Institute of Technology (2020–2024), I worked part-time on websites and client projects at ROOK, Madras Defence Academy and DAAT, and my team won Smart India Hackathon 2022.",
-        "Outside work I build two small live apps, Portfolio Manager and Family Finance, to practise designing systems end to end. I've also trained 600+ students in web development and Git, and given a guest lecture on concurrency."
+        "I built Portfolio Manager to let people update a site without editing code, and Family Finance to help households track shared spending. I’ve also trained 600+ students in web development and Git."
       ]
     }
   },
@@ -116,8 +116,8 @@
   },
   "contact": {
     "sectionTitle": "Let&rsquo;s <span class=\"gradient-text\">talk</span>",
-    "sectionSubtitle": "Open to backend and security engineering roles.",
-    "intro": "Hiring for backend, platform or security engineering? Send a message below, email me, or connect on LinkedIn.",
+    "sectionSubtitle": "Have a project or a technical question?",
+    "intro": "Tell me what you want to build, who it’s for and where you’re stuck. A rough idea is enough.",
     "roles": "",
     "methods": [
       {
