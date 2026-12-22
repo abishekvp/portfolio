@@ -63,7 +63,7 @@ function fromLocal() {
     source: 'local',
     loaded: false,
     profile: {
-      name: 'Abishek V',
+      name: 'Abishek',
       headline: defaults.hero.tagline,
       summary: (localData.about?.bio?.paragraphs || []).join('\n\n'),
       email: 'abirajvikram@gmail.com',
@@ -77,7 +77,7 @@ function fromLocal() {
     about: {
       ...localData.about,
       badge: '// ABOUT',
-      roleBadge: 'SOFTWARE ENGINEER · BACKEND & SECURITY',
+      roleBadge: 'SOFTWARE ENGINEER · PRODUCT BUILDER · MENTOR',
       facts: defaults.aboutFacts,
       visible: true,
     },
@@ -110,8 +110,8 @@ function fromLocal() {
       ...localData.contact,
       badge: '// CONTACT',
       formHeading: 'Send a message',
-      formSubheading: 'Open to backend and security engineering roles. Send a message below or connect directly.',
-      footerText: 'Designed, built, and operated by Abishek V.',
+      formSubheading: 'Tell me what you want to build, who it’s for and where you’re stuck. A rough idea is enough.',
+      footerText: 'Designed, built, and operated by Abishek.',
       visible: true,
     },
     terminal: {
@@ -119,7 +119,7 @@ function fromLocal() {
       badge: '$ /bin/zsh - interactive CLI',
       sectionTitle: 'Developer <span class="gradient-text">Terminal</span>',
       sectionSubtitle: 'Prefer the command line? Explore my work with a few commands.',
-      welcomeSubtitle: 'Software Engineer at Securden · backend & security · open to new roles',
+      welcomeSubtitle: 'Software engineer · Web products, automation and identity security',
     },
     education: {
       badge: '// EDUCATION',
@@ -155,7 +155,23 @@ function fromApi(d) {
   const local = fromLocal();
   const p = d.profile || {};
   const c = d.custom || {};
-  const ch = c.hero || {};
+  // Older published bundles and SDK caches can still contain the previous intro.
+  // Use the new defaults for those exact values, preserving later CMS edits.
+  const ch = { ...c.hero };
+  if (ch.tagline === 'Architecting enterprise security systems, launching live software products, and mentoring builders.') {
+    ch.tagline = local.hero.tagline;
+  }
+  if (ch.description === 'I engineer privileged access, identity, and secrets infrastructure at Securden, design and operate my own live SaaS and web platforms end to end, and mentor developers and student teams from architecture to launch.') {
+    ch.description = local.hero.description;
+  }
+  if (ch.primary_cta_label === 'Explore Launched Products & Sites') {
+    ch.primary_cta_label = local.hero.primaryCta.label;
+    ch.primary_cta_href = local.hero.primaryCta.href;
+  }
+  if (ch.secondary_cta_label === 'Mentorship & Guided Builds') {
+    ch.secondary_cta_label = local.hero.secondaryCta.label;
+    ch.secondary_cta_href = local.hero.secondaryCta.href;
+  }
   const ca = c.about || {};
   const cp = c.projects || {};
   const ce = c.experience || {};
@@ -165,10 +181,8 @@ function fromApi(d) {
   const cc = c.contact || {};
   const cterm = c.terminal || {};
 
-  // Split full_name into first + accent fallback
-  const nameParts = (p.full_name || '').trim().split(/\s+/).filter(Boolean);
-  const defaultFirst = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : nameParts[0] || local.hero.nameFirst;
-  const defaultAccent = nameParts.length > 1 ? nameParts[nameParts.length - 1] : local.hero.nameAccent;
+  // The public site uses a first name only.
+  const displayName = ch.name_first || (p.full_name || '').trim().split(/\s+/)[0] || local.hero.nameFirst;
 
   // About paragraphs & expertise
   const summaryParagraphs = (p.summary || '')
@@ -181,7 +195,7 @@ function fromApi(d) {
       ? ca.expertise
         .map((it) => (typeof it === 'string' ? it : [it.title, it.description].filter(Boolean).join(': ')))
         .filter(Boolean)
-      : local.about.whatIDo.items;
+      : local.about.whatIDo?.items || [];
 
   // Projects grouped by category
   const projectGroups = [];
@@ -327,7 +341,7 @@ function fromApi(d) {
     source: 'api',
     loaded: true,
     profile: {
-      name: p.full_name || local.profile.name,
+      name: displayName,
       headline: p.headline || local.profile.headline,
       summary: p.summary || local.profile.summary,
       email: p.email || local.profile.email,
@@ -341,8 +355,8 @@ function fromApi(d) {
     hero: {
       ...local.hero,
       badge: ch.badge || p.availability || local.hero.badge,
-      nameFirst: ch.name_first || defaultFirst,
-      nameAccent: ch.name_accent || defaultAccent,
+      nameFirst: displayName,
+      nameAccent: '',
       tagline: ch.tagline || p.headline || local.hero.tagline,
       description: ch.description || local.hero.description,
       highlights:
@@ -373,7 +387,7 @@ function fromApi(d) {
       sectionSubtitle: ca.section_subtitle || local.about.sectionSubtitle,
       roleBadge: ca.role_badge || local.about.roleBadge,
       whatIDo: {
-        title: ca.expertise_title || local.about.whatIDo.title,
+        title: ca.expertise_title || local.about.whatIDo?.title || 'What I do',
         items: expertiseItems,
       },
       bio: {
@@ -441,7 +455,9 @@ function fromApi(d) {
       intro: cc.intro || local.contact.intro,
       roles: Array.isArray(cc.roles) && cc.roles.length ? cc.roles : local.contact.roles,
       formHeading: cc.form_heading || local.contact.formHeading,
-      formSubheading: cc.form_subheading || local.contact.formSubheading,
+      formSubheading: cc.form_subheading === 'Tell me about what you are building, an upcoming event, or how we can collaborate.'
+        ? local.contact.formSubheading
+        : cc.form_subheading || local.contact.formSubheading,
       footerText: cc.footer_text || local.contact.footerText,
       methods: contacts.length ? contacts : local.contact.methods,
       socials: contacts.length ? contacts.filter((item) => SOCIAL_TYPES.has(item.type)) : local.contact.socials,
@@ -501,6 +517,10 @@ class PortfolioService {
   apply(apiData, source) {
     try {
       Object.assign(portfolioStore, fromApi(apiData), { source });
+      // Keep the browser title consistent after the SDK applies profile metadata.
+      if (typeof document !== 'undefined') {
+        document.title = 'Abishek – Software Engineer, Products, Automation & Security';
+      }
     } catch (err) {
       console.error('[portfolio] could not apply admin data, keeping previous content', err);
       return;
