@@ -273,7 +273,7 @@ export const events = [
     host: '',
     place: 'Chennai',
     description:
-      'Two sessions on web development basics, UI/UX with Figma and Git — first for our own batch mates in October 2022, then again for juniors in August 2023.',
+      'Five-day workshop on web development basics, UI/UX with Figma and Git — conducted in two sessions: first for our own batch mates in October 2022, then again for juniors in August 2023.',
     link: 'https://lnkd.in/p/gPKqXUxs',
     images: [],
   },
