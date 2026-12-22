@@ -8,7 +8,7 @@
       <a href="#home" class="brand-logo-link">
         <span class="pulse-dot"></span>
         <span class="brand-title-text font-mono">
-          <span class="terminal-prompt">$</span> {{ brandFirst }}.<span class="gradient-text">{{ brandAccent }}</span>
+          <span class="terminal-prompt">$</span> <span class="gradient-text">{{ brandFirst }}</span>
         </span>
       </a>
     </header>
@@ -83,9 +83,6 @@ export default {
   computed: {
     brandFirst() {
       return portfolioStore.hero?.nameFirst || "Abishek";
-    },
-    brandAccent() {
-      return portfolioStore.hero?.nameAccent || "V";
     },
   },
   mounted() {
