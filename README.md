@@ -1,173 +1,85 @@
-# Portfolio Website
+# Abishek — Portfolio
 
-A stunning, professional portfolio website built with Vue.js featuring a neo-black theme, glassmorphism effects, and premium UI design.
+Personal portfolio for Abishek, Software Engineer (Backend & Security). Built with Vue 3 and Vite as a fully static site: editorial typography, warm paper/ink palette, hairline rules, light and dark modes, and no runtime content API.
 
-## 🚀 Quick Start
+## Quick start
 
-### Prerequisites
-
-- Node.js (v16 or higher)
-- npm or yarn
-
-### Installation
+Requires Node.js 18+ and npm.
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm run preview  # serve the production build locally
 ```
 
-The development server will start at `http://localhost:5173`
+## Content
 
-## 🔌 Content from the admin
-
-All personal content comes from the Portfolio Manager admin (`admin.abishek.in`). Copy `.env.example` to `.env` and set:
-
-| Variable | Value |
-|---|---|
-| `VITE_ADMIN_URL` | The admin server, e.g. `https://admin.abishek.in` |
-| `VITE_PORTFOLIO_KEY` | This site's API key from the admin's **API keys & integration** page (`pk_…`). Empty = the admin's default site |
-
-`vite.config.js` adds the SDK script (`<script src=".../api/portfolio_manager.js" data-key="pk_…">`) to `index.html`. The SDK loads the content, sends analytics, and handles the contact and testimonial forms for the account of that key. Rotating the key in the admin means updating `.env` and rebuilding.
-
-## ✨ Features
-
-- **Neo-Black Theme**: Deep black backgrounds with elegant gray accents
-- **Glassmorphism UI**: Frosted glass effects with backdrop blur
-- **Smooth Animations**: Fade-ins, slides, and hover effects
-- **Fully Responsive**: Mobile-first design that works on all devices
-- **Modern Stack**: Built with Vue 3 and Vite for optimal performance
-- **SEO Optimized**: Proper meta tags and semantic HTML
-
-## 📁 Project Structure
+All copy, links, jobs, projects, talks and contact details live in one file:
 
 ```
-Portfolio/
-├── src/
-│   ├── assets/
-│   │   └── styles/
-│   │       └── main.css          # Global styles & design system
-│   ├── components/
-│   │   ├── NavigationBar.vue     # Sticky navigation
-│   │   ├── HeroSection.vue       # Landing hero
-│   │   ├── AboutSection.vue      # About me
-│   │   ├── SkillsSection.vue     # Skills showcase
-│   │   ├── ProjectsSection.vue   # Project portfolio
-│   │   ├── ExperienceSection.vue # Work timeline
-│   │   └── ContactSection.vue    # Contact & social links
-│   ├── App.vue                   # Main app component
-│   └── main.js                   # App entry point
-├── index.html                    # HTML entry point
-├── vite.config.js               # Vite configuration
-└── package.json                 # Project dependencies
-
+src/data/content.js
 ```
 
-## 🎨 Customization
+Edit that file and rebuild. Nothing is fetched at runtime and there are no environment variables to configure.
 
-### Personal Information
+- `profile` — name, role, email, location, social links
+- `hero` — landing copy, portrait, facts, calls to action
+- `about` — bio, facts and toolkit groups
+- `experience` — roles, achievements and the public DevOps plugins table
+- `projects` — selected work with tags and links
+- `events` — talks, juries and community work
+- `education` — degree details
+- `contact` — contact methods and form copy
+- `terminal` — developer terminal labels
+- `site` — footer note
 
-Update the following files with your personal information:
+## Features
 
-1. **Hero Section** (`src/components/HeroSection.vue`):
+- **Editorial classic design** — Fraunces display serif, Inter body, JetBrains Mono labels; warm paper palette with a deep pine accent
+- **Light / dark mode** — toggled in the header, stored under `mode` in `localStorage`, applied before first paint to avoid a flash; follows the OS preference by default
+- **Numbered sections** — About, Experience, Work, Community, Education, Contact, plus an interactive terminal
+- **Interactive developer terminal** — inline section and global modal (`Ctrl + \``), with `whoami`, `experience`, `plugins`, `projects`, `contact`, `help` and `clear`
+- **Working contact form** — composes a pre-filled `mailto:` draft; no third-party form service
+- **Accessible** — skip link, semantic landmarks, keyboard navigation, focus trapping in the mobile menu and terminal modal, visible focus states, reduced-motion support
+- **SEO ready** — canonical URL, Open Graph and Twitter meta, JSON-LD Person schema, sitemap and robots.txt in `public/`
 
-   - Change "Your Name" to your actual name
-   - Update the subtitle and description
-   - Modify the stats (years of experience, projects)
+## Project structure
 
-2. **About Section** (`src/components/AboutSection.vue`):
-
-   - Replace the bio text with your story
-   - Add your profile image in the `.about-image` div
-
-3. **Skills Section** (`src/components/SkillsSection.vue`):
-
-   - Update the `skillCategories` array with your actual skills
-   - Adjust skill levels (0-100%)
-
-4. **Projects Section** (`src/components/ProjectsSection.vue`):
-
-   - Replace placeholder projects with your actual projects
-   - Add project images or screenshots
-   - Update demo and GitHub links
-
-5. **Experience Section** (`src/components/ExperienceSection.vue`):
-
-   - Update the `experiences` array with your work history
-   - Modify job titles, companies, dates, and achievements
-
-6. **Contact Section** (`src/components/ContactSection.vue`):
-   - Update email, phone, and location
-   - Replace social media links with your profiles
-
-### Colors & Theme
-
-All colors are defined in `src/assets/styles/main.css` using CSS custom properties:
-
-```css
-:root {
-  --color-accent-primary: #8b5cf6; /* Purple */
-  --color-accent-secondary: #06b6d4; /* Cyan */
-  --color-accent-tertiary: #a855f7; /* Violet */
-}
+```
+src/
+├── assets/
+│   ├── img/                  # portrait and event photo
+│   └── styles/main.css       # design tokens, base styles, utilities
+├── components/
+│   ├── SiteHeader.vue        # sticky header, primary nav, theme toggle, mobile menu
+│   ├── SectionHeading.vue    # numbered section heading
+│   ├── HeroSection.vue
+│   ├── AboutSection.vue
+│   ├── ExperienceSection.vue
+│   ├── ProjectsSection.vue
+│   ├── EventsSection.vue
+│   ├── EducationSection.vue
+│   ├── ContactSection.vue
+│   ├── TerminalSection.vue
+│   └── InteractiveTerminal.vue
+├── data/content.js           # all static site content
+├── utils/mode.js             # light/dark mode helpers
+├── App.vue                   # page shell, footer, terminal modal
+└── main.js                   # app entry and scroll-reveal setup
+index.html                    # meta, fonts, JSON-LD, mode bootstrap
 ```
 
-### Meta Tags
+## Customization
 
-Update SEO information in `index.html`:
+- **Content**: edit `src/data/content.js`.
+- **Design tokens**: edit the custom properties in `:root` and `[data-mode="dark"]` in `src/assets/styles/main.css` (surfaces, ink, accent, type, spacing, radii).
+- **Fonts**: loaded in `index.html` and referenced by `--font-display`, `--font-body` and `--font-mono` in `main.css`.
+- **Meta / SEO**: edit `index.html` and `public/robots.txt`, `public/sitemap.xml`.
 
-- `<title>` tag
-- Meta description
-- Meta author
-- Social media preview images (add Open Graph tags)
+## Tech stack
 
-## 🎯 Design System
-
-### Glassmorphism Classes
-
-- `.glass` - Standard glass effect
-- `.glass-strong` - Stronger glass effect
-- `.glass-card` - Glass card with padding and hover effects
-
-### Spacing
-
-Uses a consistent spacing scale:
-
-- `--spacing-xs`: 0.5rem
-- `--spacing-sm`: 1rem
-- `--spacing-md`: 1.5rem
-- `--spacing-lg`: 2rem
-- `--spacing-xl`: 3rem
-- `--spacing-2xl`: 4rem
-- `--spacing-3xl`: 6rem
-
-### Typography
-
-- **Display Font**: Outfit (headings)
-- **Body Font**: Inter (paragraphs)
-
-## 📱 Responsive Breakpoints
-
-- Mobile: < 768px
-- Tablet: 768px - 1024px
-- Desktop: > 1024px
-
-## 🛠️ Tech Stack
-
-- **Framework**: Vue.js 3
-- **Build Tool**: Vite
-- **Styling**: Vanilla CSS with CSS Custom Properties
-- **Fonts**: Google Fonts (Inter, Outfit)
-
-## 📝 License
-
-Feel free to use this template for your personal portfolio!
-
----
-
-Built with ❤️ and Vue.js
+- Vue 3 (Options API)
+- Vite
+- Plain CSS with custom properties
+- Google Fonts: Fraunces, Inter, JetBrains Mono

@@ -1,64 +1,86 @@
 <template>
-  <section v-if="data.visible && eventItems.length" id="talks" class="section events-section">
+  <section id="talks" class="section section--tint talks">
     <div class="container">
-      <div class="section-title">
-        <div class="code-badge mb-2">
-          <span>{{ data.badge || '// TALKS & COMMUNITY' }}</span>
-        </div>
-        <h2 v-html="data.sectionTitle || 'Talks &amp; <span class=\'gradient-text\'>Community</span>'"></h2>
-        <p class="text-secondary">{{ data.sectionSubtitle || 'Guest lectures, hackathon juries, and engineering community mentorship' }}</p>
-      </div>
+      <SectionHeading
+        index="04"
+        eyebrow="Talks & community"
+        title="Talks &"
+        accent="community"
+        subtitle="Guest lectures, hackathon juries and engineering community mentorship"
+      />
 
-      <div class="events-list">
+      <div class="talk-list">
         <article
-          v-for="(ev, i) in eventItems"
-          :key="i"
-          :class="['event-card', 'glass-card', { 'has-image': ev.images && ev.images.length }]"
+          v-for="(ev, i) in events"
+          :key="ev.title"
+          class="talk-row"
+          :class="{ 'has-media': ev.images.length }"
+          data-reveal
+          :style="{ '--reveal-delay': `${(i % 2) * 60}ms` }"
         >
-          <!-- Media -->
-          <button
-            v-if="ev.images && ev.images.length"
-            type="button"
-            class="event-media"
-            :aria-label="`View photo: ${ev.title}`"
-            @click="open(ev, 0)"
-          >
-            <img :src="ev.images[0]" :alt="`${ev.role} — ${ev.title}, ${ev.venue}`" loading="lazy" />
-            <span v-if="ev.images.length > 1" class="media-count font-mono">+{{ ev.images.length - 1 }} photos</span>
-          </button>
-          <div v-else class="event-media is-placeholder" aria-hidden="true">
-            <span class="placeholder-icon">{{ getEventIcon(ev.role) }}</span>
-            <span class="placeholder-text font-mono">{{ ev.venue }}</span>
+          <div class="talk-meta">
+            <span class="talk-date mono">{{ ev.date }}</span>
+            <span v-if="ev.highlight" class="talk-highlight mono">{{ ev.highlight }}</span>
+            <span class="talk-role mono">{{ ev.role }}</span>
           </div>
 
-          <!-- Details -->
-          <div class="event-body">
-            <div class="event-top">
-              <span class="role-chip">{{ ev.role }}</span>
-              <span class="event-date font-mono">{{ ev.date }}</span>
-            </div>
-            <h3 class="event-title">{{ ev.title }}</h3>
-            <p v-if="ev.venue" class="event-venue">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="10" cy="10" r="3"></circle>
-              </svg>
-              <span>{{ [ev.venue, ev.place].filter(Boolean).join(', ') }}</span>
+          <div class="talk-body">
+            <h3 class="talk-title">{{ ev.title }}</h3>
+            <p v-if="ev.venue" class="talk-venue">
+              {{ [ev.venue, ev.place].filter(Boolean).join(', ') }}
             </p>
-            <p v-if="ev.host" class="event-host">{{ ev.host }}</p>
-            <p class="event-desc">{{ ev.description }}</p>
+            <p v-if="ev.host" class="talk-host">{{ ev.host }}</p>
+            <p v-if="ev.description" class="talk-desc">{{ ev.description }}</p>
+            <a
+              v-if="ev.link"
+              :href="ev.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="talk-link mono"
+            >
+              LinkedIn post <span aria-hidden="true">↗</span>
+            </a>
           </div>
+
+          <button
+            v-if="ev.images.length"
+            type="button"
+            class="talk-media"
+            :aria-label="`View photo from ${ev.title}`"
+            @click="open(ev, 0, $event)"
+          >
+            <img
+              :src="ev.images[0]"
+              :alt="`${ev.role} — ${ev.title}, ${ev.venue}`"
+              width="800"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="talk-media-label mono">View photo</span>
+          </button>
         </article>
       </div>
     </div>
 
-    <!-- Lightbox -->
-    <div v-if="viewer" class="lightbox" role="dialog" aria-modal="true" @click.self="close">
-      <button type="button" class="lightbox-close" aria-label="Close" @click="close">&times;</button>
-      <img :src="viewer.ev.images[viewer.index]" :alt="viewer.ev.title" />
+    <div
+      v-if="viewer"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Event photo viewer"
+      @click.self="close"
+    >
+      <button ref="lightboxClose" type="button" class="lightbox-close" aria-label="Close photo viewer" @click="close">
+        &times;
+      </button>
+      <img
+        :src="viewer.ev.images[viewer.index]"
+        :alt="`${viewer.ev.title} — photo ${viewer.index + 1}`"
+      />
       <div v-if="viewer.ev.images.length > 1" class="lightbox-nav">
         <button type="button" @click="step(-1)">‹ Prev</button>
-        <span class="font-mono">{{ viewer.index + 1 }} / {{ viewer.ev.images.length }}</span>
+        <span class="mono" aria-live="polite">{{ viewer.index + 1 }} / {{ viewer.ev.images.length }}</span>
         <button type="button" @click="step(1)">Next ›</button>
       </div>
     </div>
@@ -66,313 +88,297 @@
 </template>
 
 <script>
-import { portfolioStore } from "../services/portfolioService";
-import { talksCommunity } from "../data/showcase";
+import SectionHeading from './SectionHeading.vue';
+import { events } from '../data/content';
 
 export default {
-  name: "EventsSection",
+  name: 'EventsSection',
+  components: { SectionHeading },
   data() {
-    return { viewer: null };
-  },
-  computed: {
-    data() {
-      return portfolioStore.events;
-    },
-    eventItems() {
-      if (this.data.items && this.data.items.length) {
-        return this.data.items;
-      }
-      return talksCommunity;
-    },
+    return { events, viewer: null, lastTrigger: null };
   },
   mounted() {
-    window.addEventListener("keydown", this.onKey);
+    window.addEventListener('keydown', this.onKey);
   },
   beforeUnmount() {
-    window.removeEventListener("keydown", this.onKey);
+    window.removeEventListener('keydown', this.onKey);
   },
   methods: {
-    getEventIcon(role) {
-      if (role === "Guest Lecture") return "🎤";
-      if (role === "National Winner") return "🏆";
-      if (role === "Peer Trainer") return "👥";
-      return "⚖️";
-    },
-    open(ev, index) {
+    open(ev, index, event) {
+      this.lastTrigger = event?.currentTarget || null;
       this.viewer = { ev, index };
+      this.$nextTick(() => this.$refs.lightboxClose?.focus());
     },
     close() {
       this.viewer = null;
+      const trigger = this.lastTrigger;
+      this.lastTrigger = null;
+      if (trigger && document.contains(trigger)) {
+        this.$nextTick(() => trigger.focus());
+      }
     },
     step(dir) {
-      const n = this.viewer.ev.images.length;
-      this.viewer.index = (this.viewer.index + dir + n) % n;
+      const total = this.viewer.ev.images.length;
+      this.viewer.index = (this.viewer.index + dir + total) % total;
     },
-    onKey(e) {
+    onKey(event) {
       if (!this.viewer) return;
-      if (e.key === "Escape") this.close();
-      if (e.key === "ArrowRight") this.step(1);
-      if (e.key === "ArrowLeft") this.step(-1);
+      if (event.key === 'Escape') this.close();
+      if (event.key === 'ArrowRight') this.step(1);
+      if (event.key === 'ArrowLeft') this.step(-1);
     },
   },
 };
 </script>
 
 <style scoped>
-.events-section {
-  position: relative;
-  z-index: 1;
+.talk-list {
+  border-top: 1px solid var(--line-2);
 }
 
-.mb-2 {
-  margin-bottom: 0.75rem;
-}
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.events-list {
+.talk-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-lg);
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3.5rem);
+  align-items: start;
+  padding: clamp(1.75rem, 3.5vw, 2.5rem) 0;
+  border-bottom: 1px solid var(--line);
 }
 
-/* The event with a photo spans the full row and sits beside its details */
-.event-card.has-image {
-  grid-column: 1 / -1;
-  flex-direction: row;
+.talk-row.has-media {
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) minmax(0, 240px);
   align-items: center;
-  padding: 1.25rem;
-  gap: 1.5rem;
 }
 
-.event-card {
+.talk-meta {
   display: flex;
   flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition-fast), transform var(--transition-fast);
+  gap: 0.35rem;
+  padding-top: 0.2rem;
 }
 
-.event-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--glass-border-hover);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+.talk-date {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
 }
 
-/* Media */
-.event-media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  padding: 0;
-  border: 0;
-  background: rgba(10, 15, 28, 0.7);
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.event-card.has-image .event-media {
-  width: 200px;
-  height: 240px;
-  flex-shrink: 0;
-  aspect-ratio: auto;
-  min-height: unset;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-
-.event-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.event-media:hover img {
-  transform: scale(1.04);
-}
-
-.media-count {
-  position: absolute;
-  right: 0.65rem;
-  bottom: 0.65rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font-size: 0.75rem;
-}
-
-.event-media.is-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: default;
-  background: radial-gradient(circle at center, rgba(14, 165, 233, 0.08) 0%, rgba(10, 15, 28, 0.8) 75%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  aspect-ratio: auto;
-  height: 110px;
-  min-height: 110px;
-}
-
-.placeholder-icon {
-  font-size: 2rem;
-}
-
-.placeholder-text {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  max-width: 80%;
-  text-align: center;
-}
-
-/* Body */
-.event-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: var(--spacing-lg);
-  flex-grow: 1;
-}
-
-.event-card.has-image .event-body {
-  padding: 0;
-  justify-content: center;
-}
-
-.event-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.role-chip {
+.talk-highlight {
   display: inline-flex;
-  padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
-  background: rgba(14, 165, 233, 0.12);
-  border: 1px solid rgba(14, 165, 233, 0.3);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--color-accent-tertiary);
-  letter-spacing: 0.04em;
+  align-items: center;
+  width: fit-content;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xs);
 }
 
-.event-date {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
+.talk-role {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.event-title {
-  font-size: 1.15rem;
-  line-height: 1.4;
-  color: var(--color-text-primary);
+.talk-body {
+  min-width: 0;
+}
+
+.talk-title {
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  max-width: 40ch;
+}
+
+.talk-venue {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.talk-host {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-2);
   margin-top: 0.15rem;
 }
 
-.event-venue {
+.talk-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  margin-top: 0.65rem;
+  max-width: 62ch;
+}
+
+.talk-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-bottom: 0.15rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-2);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.event-host {
-  font-size: 0.82rem;
-  color: var(--color-accent-tertiary);
-  font-style: italic;
+.talk-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
-.event-desc {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  margin-top: 0.25rem;
+/* ----------------------------------------------------------------- Media -- */
+
+.talk-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--bg-3);
+  overflow: hidden;
+  cursor: pointer;
 }
 
-/* Lightbox */
+.talk-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9);
+  transition: transform var(--transition-slow), filter var(--transition-base);
+}
+
+.talk-media:hover img {
+  transform: scale(1.035);
+  filter: saturate(1);
+}
+
+.talk-media-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: #ffffff;
+  background: linear-gradient(to top, rgba(10, 10, 8, 0.78), transparent);
+}
+
+/* --------------------------------------------------------------- Lightbox -- */
+
 .lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(10px);
   z-index: 2000;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1rem;
   padding: 2rem;
+  background: rgba(9, 9, 7, 0.94);
 }
 
 .lightbox-close {
   position: absolute;
-  top: 1.5rem;
+  top: 1.25rem;
   right: 1.5rem;
-  background: none;
-  border: 0;
-  color: #fff;
-  font-size: 2.5rem;
-  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-xs);
+  color: #ffffff;
+  font-size: 1.8rem;
   line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .lightbox img {
-  max-width: 90vw;
-  max-height: 80vh;
+  max-width: min(92vw, 1100px);
+  max-height: 78vh;
   object-fit: contain;
-  border-radius: var(--radius-md);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .lightbox-nav {
-  margin-top: 1rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  color: #fff;
+  color: #ffffff;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
 }
 
 .lightbox-nav button {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  padding: 0.4rem 0.9rem;
-  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.95rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-xs);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
   cursor: pointer;
+  transition: background-color var(--transition-fast);
 }
 
-@media (max-width: 820px) {
-  .events-list {
+.lightbox-nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ------------------------------------------------------------ Responsive -- */
+
+@media (max-width: 900px) {
+  .talk-row,
+  .talk-row.has-media {
     grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 
-  .event-card.has-image {
-    flex-direction: column;
-    padding: 1rem;
-    gap: 1rem;
+  .talk-meta {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding-top: 0;
   }
 
-  .event-card.has-image .event-media {
-    width: 100%;
+  .talk-media {
+    max-width: 420px;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .talk-media {
     max-width: 100%;
-    height: 220px;
-    aspect-ratio: 16 / 10;
   }
 
-  .event-card.has-image .event-body {
-    padding: 0;
+  .lightbox {
+    padding: 1rem;
   }
 }
 </style>

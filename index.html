@@ -1,40 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f0e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12110d" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Software Engineer at Securden building identity, privileged access and CI/CD secrets tooling with Python, Django and PostgreSQL."
     />
     <meta
       name="keywords"
-      content="Abishek V, Software Engineer, Backend Engineer, Identity and Access Management, PAM, Self-Service Password Reset, Terraform provider, Python, Django, PostgreSQL"
+      content="Abishek, Software Engineer, Backend Engineer, Identity and Access Management, PAM, Self-Service Password Reset, Terraform provider, Python, Django, PostgreSQL"
     />
-    <meta name="author" content="Abishek V" />
-    <meta property="og:title" content="Abishek V · Software Engineer · Backend &amp; Security" />
+    <meta name="author" content="Abishek" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://abishek.in/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:site_name" content="Abishek" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="Abishek · Software Engineer · Backend &amp; Security" />
     <meta
       property="og:description"
       content="Software Engineer at Securden building identity, privileged access and CI/CD secrets tooling with Python, Django and PostgreSQL."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://abishek.in" />
-    <title>
-      Abishek V – Software Engineer, Backend &amp; Security
-    </title>
+    <meta property="og:url" content="https://abishek.in/" />
+    <meta property="og:image" content="https://abishek.in/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Abishek — Software Engineer, Backend &amp; Security. Identity, privileged access and DevOps secrets infrastructure."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Abishek · Software Engineer · Backend &amp; Security" />
+    <meta
+      name="twitter:description"
+      content="Software Engineer at Securden building identity, privileged access and CI/CD secrets tooling with Python, Django and PostgreSQL."
+    />
+    <meta name="twitter:image" content="https://abishek.in/og-image.png" />
+
+    <title>Abishek – Software Engineer, Backend &amp; Security</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <!-- The Portfolio Manager SDK (with this site's API key) is added by vite.config.js. -->
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Abishek",
+        "url": "https://abishek.in/",
+        "image": "https://abishek.in/og-image.png",
+        "jobTitle": "Software Engineer",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Securden",
+          "url": "https://www.securden.com"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Rajalakshmi Institute of Technology"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Chennai",
+          "addressCountry": "IN"
+        },
+        "email": "mailto:abirajvikram@gmail.com",
+        "sameAs": [
+          "https://www.linkedin.com/in/abishek-v-p/",
+          "https://github.com/abishekvp"
+        ],
+        "knowsAbout": [
+          "Identity and Access Management",
+          "Privileged Access Management",
+          "Self-Service Password Reset",
+          "Microsoft Entra ID",
+          "Active Directory",
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "Terraform",
+          "DevOps secrets management"
+        ]
+      }
+    </script>
+
+    <!-- Apply the saved light/dark mode before first paint to avoid a flash. -->
     <script>
       (function () {
-        const savedTheme = localStorage.getItem("theme") || "ocean";
-        if (savedTheme) {
-          document.documentElement.setAttribute("data-theme", savedTheme);
+        var mode = null;
+        try {
+          mode = localStorage.getItem("mode");
+        } catch (e) {
+          /* storage can be disabled; fall back to the OS preference */
         }
+        if (mode !== "light" && mode !== "dark") {
+          mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.setAttribute("data-mode", mode);
       })();
     </script>
   </head>

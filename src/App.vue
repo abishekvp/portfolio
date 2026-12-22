@@ -1,26 +1,10 @@
 <template>
-  <div id="app" class="app">
-    <!-- Three.js 3D Velvet Background Animation on Scroll -->
-    <Background3D />
+  <div class="app">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Top Right Brand Bar (Replacing Top Navbar, title to full right) -->
-    <header class="top-brand-bar">
-      <a href="#home" class="brand-logo-link">
-        <span class="pulse-dot"></span>
-        <span class="brand-title-text font-mono">
-          <span class="terminal-prompt">$</span> {{ brandFirst }}.<span class="gradient-text">{{ brandAccent }}</span>
-        </span>
-      </a>
-    </header>
+    <SiteHeader @toggle-terminal="toggleTerminalModal" />
 
-    <!-- Mobile Top Navigation Bar (Active on mobile <= 768px with rotating hamburger/close mark) -->
-    <NavigationBar @toggle-terminal="toggleTerminalModal" />
-
-    <!-- Expandable Pulse Side Nav Dock (pulse-template style, active on desktop > 768px) -->
-    <SideNavBar @toggle-terminal="toggleTerminalModal" />
-
-    <!-- Main Content Stream (Allocated space on desktop to avoid hiding content) -->
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
       <HeroSection />
       <AboutSection />
       <ExperienceSection />
@@ -31,40 +15,110 @@
       <TerminalSection />
     </main>
 
-    <!-- Floating Global Terminal Modal (summonable via dock or shortcut) -->
-    <div v-if="isTerminalModalOpen" class="terminal-modal-overlay" @click.self="isTerminalModalOpen = false">
-      <div class="terminal-modal-wrapper">
-        <div class="modal-control-bar">
-          <span class="hint-text font-mono">Press ESC or click outside to dismiss</span>
-          <button class="modal-close" @click="isTerminalModalOpen = false">&times;</button>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="#home" class="footer-name">{{ profile.name }}</a>
+            <p class="footer-role mono">{{ profile.role }} · {{ profile.discipline }}</p>
+            <p class="footer-loc mono">{{ profile.location }}</p>
+          </div>
+
+          <nav class="footer-nav" aria-label="Footer">
+            <a v-for="item in footerNav" :key="item.id" :href="`#${item.id}`" class="footer-link">
+              <span class="mono">{{ item.index }}</span>
+              {{ item.label }}
+            </a>
+          </nav>
+
+          <div class="footer-connect">
+            <a :href="`mailto:${profile.email}`" class="footer-link footer-email">{{ profile.email }}</a>
+            <div class="footer-socials">
+              <a :href="profile.links.github" target="_blank" rel="noopener noreferrer" class="link-arrow">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+              <a :href="profile.links.linkedin" target="_blank" rel="noopener noreferrer" class="link-arrow">
+                LinkedIn <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
         </div>
-        <InteractiveTerminal :is-modal="true" />
+
+        <div class="footer-bottom">
+          <p class="mono">© {{ year }} {{ profile.name }}</p>
+          <p class="mono">{{ site.footerNote }}</p>
+          <a href="#home" class="mono footer-top-link">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Terminal modal -->
+    <div
+      v-if="isTerminalModalOpen"
+      class="terminal-modal-overlay"
+      @click.self="closeTerminalModal"
+    >
+      <div
+        ref="terminalModal"
+        class="terminal-modal-wrapper"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="terminal-modal-title"
+      >
+        <h2 id="terminal-modal-title" class="sr-only">Interactive developer terminal</h2>
+        <div class="modal-control-bar">
+          <span class="hint-text mono">Press Esc or click outside to dismiss</span>
+          <button
+            ref="terminalCloseBtn"
+            type="button"
+            class="modal-close"
+            aria-label="Close terminal"
+            @click="closeTerminalModal"
+          >
+            &times;
+          </button>
+        </div>
+        <InteractiveTerminal :is-modal="true" @close="closeTerminalModal" />
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import Background3D from "./components/Background3D.vue";
-import NavigationBar from "./components/NavigationBar.vue";
-import SideNavBar from "./components/SideNavBar.vue";
-import HeroSection from "./components/HeroSection.vue";
-import TerminalSection from "./components/TerminalSection.vue";
-import AboutSection from "./components/AboutSection.vue";
-import ProjectsSection from "./components/ProjectsSection.vue";
-import ExperienceSection from "./components/ExperienceSection.vue";
-import EventsSection from "./components/EventsSection.vue";
-import EducationSection from "./components/EducationSection.vue";
-import ContactSection from "./components/ContactSection.vue";
-import InteractiveTerminal from "./components/InteractiveTerminal.vue";
-import { portfolioService, portfolioStore } from "./services/portfolioService";
+import SiteHeader from './components/SiteHeader.vue';
+import HeroSection from './components/HeroSection.vue';
+import AboutSection from './components/AboutSection.vue';
+import ExperienceSection from './components/ExperienceSection.vue';
+import ProjectsSection from './components/ProjectsSection.vue';
+import EventsSection from './components/EventsSection.vue';
+import EducationSection from './components/EducationSection.vue';
+import ContactSection from './components/ContactSection.vue';
+import TerminalSection from './components/TerminalSection.vue';
+import InteractiveTerminal from './components/InteractiveTerminal.vue';
+import { profile, site } from './data/content';
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'textarea:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+const FOOTER_NAV = [
+  { id: 'about', label: 'About', index: '01' },
+  { id: 'experience', label: 'Experience', index: '02' },
+  { id: 'projects', label: 'Work', index: '03' },
+  { id: 'talks', label: 'Community', index: '04' },
+  { id: 'education', label: 'Education', index: '05' },
+  { id: 'contact', label: 'Contact', index: '06' },
+];
 
 export default {
-  name: "App",
+  name: 'App',
   components: {
-    Background3D,
-    NavigationBar,
-    SideNavBar,
+    SiteHeader,
     HeroSection,
     AboutSection,
     ExperienceSection,
@@ -77,36 +131,80 @@ export default {
   },
   data() {
     return {
+      profile,
+      site,
+      footerNav: FOOTER_NAV,
+      year: new Date().getFullYear(),
       isTerminalModalOpen: false,
+      lastFocusedEl: null,
+      previousBodyOverflow: '',
     };
   },
-  computed: {
-    brandFirst() {
-      return portfolioStore.hero?.nameFirst || "Abishek";
-    },
-    brandAccent() {
-      return portfolioStore.hero?.nameAccent || "V";
+  watch: {
+    isTerminalModalOpen(open) {
+      if (open) {
+        this.lastFocusedEl = document.activeElement;
+        this.previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        this.$nextTick(() => {
+          this.$refs.terminalCloseBtn?.focus();
+        });
+      } else {
+        document.body.style.overflow = this.previousBodyOverflow;
+        this.restoreFocus();
+      }
     },
   },
   mounted() {
-    // Initialize live portfolio data from admin.abishek.in / portfolio_manager.js
-    portfolioService.init();
-
-    // Global keyboard shortcut to open terminal (Ctrl + ~ or `)
-    window.addEventListener("keydown", this.handleGlobalKeyDown);
+    window.addEventListener('keydown', this.handleGlobalKeyDown);
   },
   beforeUnmount() {
-    window.removeEventListener("keydown", this.handleGlobalKeyDown);
+    window.removeEventListener('keydown', this.handleGlobalKeyDown);
+    document.body.style.overflow = this.previousBodyOverflow;
   },
   methods: {
     toggleTerminalModal() {
       this.isTerminalModalOpen = !this.isTerminalModalOpen;
     },
-    handleGlobalKeyDown(e) {
-      if (e.key === "Escape" && this.isTerminalModalOpen) {
-        this.isTerminalModalOpen = false;
+    closeTerminalModal() {
+      this.isTerminalModalOpen = false;
+    },
+    restoreFocus() {
+      const target = this.lastFocusedEl;
+      this.lastFocusedEl = null;
+      if (target && typeof target.focus === 'function' && document.contains(target)) {
+        this.$nextTick(() => target.focus());
       }
-      if (e.ctrlKey && (e.key === "`" || e.key === "~")) {
+    },
+    trapFocus(e) {
+      if (e.key !== 'Tab' || !this.isTerminalModalOpen || !this.$refs.terminalModal) return;
+      const focusables = Array.from(
+        this.$refs.terminalModal.querySelectorAll(FOCUSABLE_SELECTOR)
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (!focusables.length) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey && (active === first || !this.$refs.terminalModal.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !this.$refs.terminalModal.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    },
+    handleGlobalKeyDown(e) {
+      if (this.isTerminalModalOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.closeTerminalModal();
+          return;
+        }
+        this.trapFocus(e);
+      }
+      if (e.ctrlKey && (e.key === '`' || e.key === '~') && !e.shiftKey && !e.altKey) {
         e.preventDefault();
         this.toggleTerminalModal();
       }
@@ -116,141 +214,242 @@ export default {
 </script>
 
 <style scoped>
-.font-mono {
-  font-family: var(--font-mono);
-}
-
 .app {
   min-height: 100vh;
-  background: var(--color-bg-primary);
-  position: relative;
-  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
 }
 
-/* Top Right Brand Header */
-.top-brand-bar {
-  position: fixed;
-  top: 1.25rem;
-  right: 2rem;
-  z-index: 1000;
-}
-
-.brand-logo-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: 9999px;
-  background: rgba(10, 15, 28, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  text-decoration: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  transition: all var(--transition-fast);
-}
-
-.brand-logo-link:hover {
-  border-color: var(--glass-border-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6), 0 0 15px var(--color-glow-1);
-}
-
-.brand-title-text {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: 0.5px;
-}
-
-.terminal-prompt {
-  color: #10b981;
-}
-
-/* Main Content Layout with Space Allocated for Sidenavbar */
 .main-content {
-  position: relative;
-  z-index: 1;
-  transition: padding 0.3s ease;
+  flex: 1;
 }
 
-@media (min-width: 769px) {
-  .main-content {
-    padding-left: 92px;
-    padding-right: 1.5rem;
-  }
+.main-content:focus {
+  outline: none;
 }
 
-@media (max-width: 768px) {
-  .top-brand-bar {
-    display: none !important;
-  }
-  
-  .main-content {
-    padding-left: 0;
-    padding-right: 0;
-    padding-top: 4.25rem; /* Room for fixed mobile top navbar */
-    padding-bottom: 2rem;
-  }
+.main-content:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
 }
 
-/* Modal Overlay */
+/* --------------------------------------------------------------- Footer -- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding-block: clamp(2.5rem, 5vw, 3.5rem) 1.5rem;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.footer-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.footer-name:hover {
+  color: var(--accent);
+}
+
+.footer-role,
+.footer-loc {
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 0.55rem 2rem;
+  align-content: start;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-link .mono {
+  font-size: 0.56rem;
+  color: var(--muted);
+}
+
+.footer-link:hover {
+  color: var(--accent);
+}
+
+.footer-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.footer-email {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-2);
+  padding-bottom: 0.15rem;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.25rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-top-link {
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-top-link:hover {
+  color: var(--accent);
+}
+
+/* -------------------------------------------------------- Terminal modal -- */
+
 .terminal-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  inset: 0;
   z-index: 2500;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  background: rgba(10, 9, 7, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .terminal-modal-wrapper {
   width: 100%;
   max-width: 960px;
-  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes modalPop {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.96) translateY(10px);
+    transform: translateY(10px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
 .modal-control-bar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   margin-bottom: 0.5rem;
-  padding: 0 0.5rem;
+  padding: 0 0.25rem;
 }
 
 .hint-text {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 219, 0.72);
 }
 
 .modal-close {
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  font-size: 1.5rem;
-  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: 1px solid rgba(239, 233, 219, 0.3);
+  border-radius: var(--radius-xs);
+  color: #efe9db;
+  font-size: 1.4rem;
   line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .modal-close:hover {
-  color: #ffffff;
+  background: rgba(239, 233, 219, 0.1);
+  border-color: rgba(239, 233, 219, 0.55);
+}
+
+/* ------------------------------------------------------------ Responsive -- */
+
+@media (max-width: 820px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-connect {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-connect {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .terminal-modal-overlay {
+    align-items: flex-start;
+    padding: 0.75rem;
+    padding-top: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-modal-wrapper {
+    animation: none;
+  }
 }
 </style>

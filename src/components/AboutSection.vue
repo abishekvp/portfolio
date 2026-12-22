@@ -1,348 +1,219 @@
 <template>
-  <section v-if="aboutData.visible" id="about" class="section about-section">
-    <div class="container-wide">
-      <div class="section-title">
-        <div class="code-badge mb-2">
-          <span>{{ aboutData.badge }}</span>
-        </div>
-        <h2 v-html="aboutData.sectionTitle"></h2>
-        <p class="text-secondary">{{ aboutData.sectionSubtitle }}</p>
-      </div>
+  <section id="about" class="section about">
+    <div class="container">
+      <SectionHeading
+        index="01"
+        eyebrow="Profile"
+        title="About"
+        accent="me"
+        subtitle="Backend and security engineering at the intersection of identity and infrastructure"
+      />
 
-      <div class="about-container">
-        <div class="about-narrative glass-card">
-          <!-- Terminal Header Bar -->
-          <div class="terminal-bar mb-4">
-            <div class="terminal-dots">
-              <span class="terminal-dot red"></span>
-              <span class="terminal-dot yellow"></span>
-              <span class="terminal-dot green"></span>
-              <span class="terminal-tag">about.md</span>
-            </div>
-            <div class="terminal-status font-mono">
-              <span class="status-indicator"></span>
-              <span>IDENTITY &bull; PAM &bull; SECRETS</span>
-            </div>
+      <div class="about-grid">
+        <div class="about-bio" data-reveal>
+          <p class="bio-role mono">{{ about.roleBadge }}</p>
+          <h3 class="bio-heading">{{ about.heading }}</h3>
+
+          <div class="bio-text">
+            <p
+              v-for="(paragraph, index) in about.paragraphs"
+              :key="index"
+              :class="{ 'bio-dropcap': index === 0 }"
+            >
+              {{ paragraph }}
+            </p>
+          </div>
+        </div>
+
+        <aside class="about-side">
+          <div class="side-block" data-reveal>
+            <h4 class="side-title mono">At a glance</h4>
+            <dl class="facts">
+              <div v-for="fact in about.facts" :key="fact.label" class="fact-row">
+                <dt class="mono">{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+            </dl>
           </div>
 
-          <!-- Two-column responsive layout for wide screen -->
-          <div class="about-grid">
-            <!-- Left: Narrative Bio -->
-            <div class="about-bio-col">
-              <div v-if="aboutData.roleBadge" class="narrative-badge">
-                <span>{{ aboutData.roleBadge }}</span>
-              </div>
-
-              <h3 class="narrative-headline">{{ aboutData.bio.title }}</h3>
-
-              <div class="narrative-paragraphs">
-                <p v-for="(paragraph, index) in aboutData.bio.paragraphs" :key="index">
-                  {{ paragraph }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Right: Quick Facts Grid & Focus Areas -->
-            <div class="about-side-col">
-              <!-- Quick Facts -->
-              <div v-if="aboutData.facts && aboutData.facts.length" class="side-card glass">
-                <div class="side-card-header font-mono">
-                  <span class="code-prompt">$</span> cat facts.json
-                </div>
-                <div class="stat-grid">
-                  <div v-for="fact in aboutData.facts" :key="fact.label" class="stat-card">
-                    <span class="stat-label font-mono">{{ fact.label }}</span>
-                    <strong class="stat-val">{{ fact.value }}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Core Focus Areas -->
-              <div class="side-card glass">
-                <div class="side-card-header font-mono">
-                  <span class="code-prompt">$</span> grep -i "core_focus"
-                </div>
-                <div class="focus-pills">
-                  <span v-for="item in focusItems" :key="item" class="focus-pill font-mono">
-                    <span class="pill-bullet">&gt;</span> {{ item }}
-                  </span>
-                </div>
+          <div class="side-block" data-reveal>
+            <h4 class="side-title mono">Toolkit</h4>
+            <div class="toolkit">
+              <div v-for="group in about.toolkit" :key="group.label" class="toolkit-group">
+                <span class="toolkit-label mono">{{ group.label }}</span>
+                <ul class="toolkit-items">
+                  <li v-for="item in group.items" :key="item" class="tag">{{ item }}</li>
+                </ul>
               </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   </section>
 </template>
 
 <script>
-import { portfolioStore } from "../services/portfolioService";
+import SectionHeading from './SectionHeading.vue';
+import { about } from '../data/content';
 
 export default {
-  name: "AboutSection",
-  computed: {
-    aboutData() {
-      return portfolioStore.about;
-    },
-    focusItems() {
-      if (this.aboutData.whatIDo?.items?.length) {
-        return this.aboutData.whatIDo.items;
-      }
-      return [
-        'Privileged Access Management (PAM)',
-        'DevOps Secrets & CI/CD Plugins',
-        'Microsoft Entra ID Delta Sync',
-        'Password Self-Service & JIT Access',
-        'Go · Java · Python · Ruby · Vue',
-        'Smart India Hackathon Winner \'22',
-      ];
-    },
+  name: 'AboutSection',
+  components: { SectionHeading },
+  data() {
+    return { about };
   },
 };
 </script>
 
 <style scoped>
-.about-section {
-  position: relative;
-  z-index: 1;
-}
-
-.mb-2 { margin-bottom: 0.75rem; }
-.mb-4 { margin-bottom: 1.5rem; }
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.about-container {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.about-narrative {
-  display: flex;
-  flex-direction: column;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid var(--glass-border);
-  padding: 2.25rem 2.5rem;
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
-}
-
-.about-narrative:hover {
-  border-color: var(--glass-border-hover);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-}
-
-/* Terminal bar */
-.terminal-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.terminal-dots {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.terminal-tag {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  margin-left: 0.5rem;
-}
-
-.terminal-status {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--color-accent-tertiary);
-}
-
-.status-indicator {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-}
-
-/* 2-Column Grid Layout */
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.72fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: start;
 }
 
-.about-bio-col {
+/* ------------------------------------------------------------------ Bio -- */
+
+.bio-role {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.bio-heading {
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(1.5rem, 3vw, 2rem);
+  max-width: 26ch;
+}
+
+.bio-text p {
+  font-size: 1.01rem;
+  line-height: 1.82;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+.bio-text p + p {
+  margin-top: 1.15rem;
+}
+
+.bio-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  line-height: 0.76;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+/* ----------------------------------------------------------------- Side -- */
+
+.about-side {
   display: flex;
   flex-direction: column;
+  gap: clamp(2rem, 4vw, 2.75rem);
+  padding-left: clamp(0rem, 2vw, 2rem);
+  border-left: 1px solid var(--line);
 }
 
-.narrative-badge {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0.35rem 0.85rem;
-  border-radius: 9999px;
-  background: rgba(14, 165, 233, 0.12);
-  border: 1px solid rgba(14, 165, 233, 0.35);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--color-accent-tertiary);
-  margin-bottom: 1.15rem;
+.side-title {
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.35rem;
 }
 
-.narrative-headline {
-  font-size: 1.65rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin-bottom: 1.25rem;
-  line-height: 1.3;
-}
-
-.narrative-paragraphs {
+.fact-row {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
-  font-size: 1.05rem;
-  line-height: 1.8;
-  color: var(--color-text-secondary);
+  gap: 0.15rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line);
 }
 
-/* Side Column */
-.about-side-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+.fact-row:last-child {
+  border-bottom: 0;
 }
 
-.side-card {
-  padding: 1.25rem 1.4rem;
-  border-radius: var(--radius-md);
-  background: rgba(10, 15, 28, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.fact-row dt {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fact-row dd {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.toolkit {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding-top: 0.85rem;
 }
 
-.side-card-header {
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-  letter-spacing: 0.04em;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.code-prompt {
-  color: #10b981;
-}
-
-/* Fast Facts 2x2 Grid */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
-}
-
-.stat-card {
+.toolkit-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all var(--transition-fast);
+  gap: 0.45rem;
 }
 
-.stat-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--glass-border-hover);
-  transform: translateY(-2px);
+.toolkit-label {
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.stat-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
-}
-
-.stat-val {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--color-accent-tertiary);
-  line-height: 1.35;
-}
-
-/* Focus Pills */
-.focus-pills {
+.toolkit-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.focus-pill {
-  display: inline-flex;
-  align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.78rem;
-  color: var(--color-text-secondary);
-  transition: all var(--transition-fast);
 }
 
-.focus-pill:hover {
-  border-color: var(--glass-border-hover);
-  color: var(--color-accent-tertiary);
-  transform: translateY(-1px);
-}
+/* ------------------------------------------------------------ Responsive -- */
 
-.pill-bullet {
-  color: var(--color-accent-primary);
-  font-size: 0.75rem;
-  font-weight: bold;
-}
-
-/* Responsive adjustments */
-@media (max-width: 1024px) {
+@media (max-width: 960px) {
   .about-grid {
+    grid-template-columns: 1fr;
+    gap: 2.75rem;
+  }
+
+  .about-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .about-side {
     grid-template-columns: 1fr;
     gap: 2rem;
   }
-}
 
-@media (max-width: 768px) {
-  .about-narrative {
-    padding: 1.5rem;
-  }
-
-  .terminal-status {
-    display: none;
-  }
-}
-
-@media (max-width: 520px) {
-  .stat-grid {
-    grid-template-columns: 1fr;
+  .bio-heading {
+    max-width: none;
   }
 }
 </style>

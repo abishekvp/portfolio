@@ -1,80 +1,87 @@
 <template>
-  <div class="terminal-container glass-terminal" :class="{ 'terminal-modal-view': isModal }">
-    <!-- Terminal Titlebar -->
-    <div class="terminal-header">
-      <div class="terminal-dots">
-        <span class="terminal-dot red" @click="handleDotClose" title="Minimize / Reset"></span>
-        <span class="terminal-dot yellow" @click="clearTerminal" title="Clear Screen"></span>
-        <span class="terminal-dot green" @click="toggleMaximize" title="Expand"></span>
+  <div
+    class="terminal"
+    :class="{ 'is-modal': isModal }"
+    role="region"
+    aria-label="Interactive developer terminal"
+  >
+    <!-- Title bar -->
+    <div class="terminal-bar">
+      <div class="dots">
+        <button
+          type="button"
+          class="dot dot-red"
+          :aria-label="isModal ? 'Close terminal' : 'Reset terminal'"
+          :title="isModal ? 'Close terminal' : 'Reset terminal'"
+          @click="handleDotClose"
+        ></button>
+        <button
+          type="button"
+          class="dot dot-yellow"
+          aria-label="Clear terminal output"
+          title="Clear output"
+          @click="clearTerminal"
+        ></button>
+        <button
+          type="button"
+          class="dot dot-green"
+          aria-label="Focus command input"
+          title="Focus command input"
+          @click="focusInput"
+        ></button>
       </div>
-      <div class="terminal-title">
-        <span class="terminal-user">abishek@securden-sec</span>:<span class="terminal-path">~</span> (zsh - 80x24)
-      </div>
-      <div class="terminal-status">
-        <span class="status-indicator"></span>
-        <span>READY</span>
-      </div>
+      <p class="bar-title mono">{{ terminal.user }}:{{ terminal.path }}</p>
+      <p class="bar-status mono"><span class="bar-dot" aria-hidden="true"></span> ready</p>
     </div>
 
-    <!-- Terminal Output Screen -->
-    <div class="terminal-screen" ref="screenRef" @click="focusInput">
-      <!-- Welcome Banner -->
-      <div class="terminal-welcome">
-        <pre class="ascii-banner">
-   ___   ___  _____ _____ _   _ _____ _   __
-  / _ \  |  _ \_   _/  ___| | | |  ___| | / /
- / /_\ \ | |_/ / | | \ `--.| |_| | |__ | |/ / 
- |  _  | | ___ \ | |  `--. \  _  |  __||    \ 
- | | | |_| |_/ /_| |_/\__/ / | | | |___| |\  \
- \_| |_(_)\____/ \___/\____/\_| |_|____/\_| \_/
-        </pre>
-        <p class="welcome-text font-mono">
-          <strong class="text-accent">Abishek V</strong> — Software Engineer, Backend &amp; Security<br />
-          {{ store.terminal.welcomeSubtitle || 'Software Engineer at Securden · backend & security · open to new roles' }}
-        </p>
-        <p class="welcome-hint font-mono">
-          Type <span class="cmd-pill">help</span> to view available commands or click the shortcut chips below.
+    <!-- Screen -->
+    <div ref="screenRef" class="terminal-screen" @click="focusInput">
+      <div class="welcome">
+        <p class="welcome-name">Abishek</p>
+        <p class="welcome-role mono">{{ terminal.welcomeSubtitle }}</p>
+        <p class="welcome-hint mono">
+          Type <span class="pill">help</span> for commands, or use a shortcut below.
         </p>
       </div>
 
-      <!-- Command History -->
-      <div
-        v-for="(item, index) in history"
-        :key="index"
-        class="history-item font-mono"
-      >
-        <div class="history-cmd-line">
-          <span class="prompt-user">abishek@sec</span>:<span class="prompt-path">~</span>$
-          <span class="history-command">{{ item.command }}</span>
+      <div class="log" role="log" aria-live="polite" aria-label="Command output">
+        <div v-for="(item, index) in history" :key="index" class="entry mono">
+          <p class="cmd-line">
+            <span class="prompt" aria-hidden="true">{{ terminal.user }}:{{ terminal.path }}$</span>
+            <span class="sr-only">Command:</span>
+            <span class="cmd-text">{{ item.command }}</span>
+          </p>
+          <div class="output" v-html="item.output"></div>
         </div>
-        <div class="history-output" v-html="item.output"></div>
       </div>
 
-      <!-- Current Prompt Line -->
-      <div class="terminal-input-line font-mono">
-        <span class="prompt-user">abishek@sec</span>:<span class="prompt-path">~</span>$
+      <div class="input-line mono">
+        <span class="prompt" aria-hidden="true">{{ terminal.user }}:{{ terminal.path }}$</span>
         <input
           ref="cmdInput"
           v-model="currentCommand"
           type="text"
-          class="terminal-input"
+          class="input"
+          aria-label="Terminal command"
+          placeholder="type a command…"
           spellcheck="false"
           autocomplete="off"
+          autocapitalize="off"
           @keydown.enter="executeCommand"
           @keydown.up.prevent="navigateHistory('up')"
           @keydown.down.prevent="navigateHistory('down')"
         />
-        <span class="cursor-blink"></span>
       </div>
     </div>
 
-    <!-- Quick Command Chips for mobile and fast exploration -->
-    <div class="terminal-chips font-mono">
-      <span class="chips-label">Quick actions:</span>
+    <!-- Quick commands -->
+    <div class="chips">
+      <span class="chips-label mono">Quick actions</span>
       <button
         v-for="chip in quickChips"
         :key="chip.cmd"
-        class="chip-btn"
+        type="button"
+        class="chip mono"
         @click="runChipCommand(chip.cmd)"
       >
         {{ chip.label }}
@@ -84,7 +91,7 @@
 </template>
 
 <script>
-import { portfolioStore } from '../services/portfolioService';
+import { terminal } from '../data/content';
 
 function esc(str = '') {
   return String(str)
@@ -95,6 +102,7 @@ function esc(str = '') {
 
 export default {
   name: 'InteractiveTerminal',
+  emits: ['close'],
   props: {
     isModal: {
       type: Boolean,
@@ -103,13 +111,14 @@ export default {
   },
   data() {
     return {
+      terminal,
       currentCommand: '',
       historyIndex: -1,
       pastCommands: [],
       history: [
         {
           command: 'whoami',
-          output: `<span class="text-cyan">abishek.v</span> — Software Engineer at Securden · backend &amp; security · open to new roles`,
+          output: `<span class="t-cyan">abishek</span> — Software Engineer at Securden · backend &amp; security · open to new roles`,
         },
       ],
       quickChips: [
@@ -122,16 +131,9 @@ export default {
       ],
     };
   },
-  computed: {
-    store() {
-      return portfolioStore;
-    },
-  },
   methods: {
     focusInput() {
-      if (this.$refs.cmdInput) {
-        this.$refs.cmdInput.focus();
-      }
+      this.$refs.cmdInput?.focus();
     },
     runChipCommand(cmd) {
       this.currentCommand = cmd;
@@ -142,13 +144,10 @@ export default {
     },
     handleDotClose() {
       if (this.isModal) {
-        this.$parent.$emit('close-terminal');
+        this.$emit('close');
       } else {
         this.clearTerminal();
       }
-    },
-    toggleMaximize() {
-      // Toggle modal expand
     },
     navigateHistory(dir) {
       if (!this.pastCommands.length) return;
@@ -180,19 +179,15 @@ export default {
       if (cmdKey === 'clear') {
         this.history = [];
       } else {
-        const output = this.handleCommand(cmdKey);
-        this.history.push({ command: rawCmd, output });
+        this.history.push({ command: rawCmd, output: this.handleCommand(cmdKey) });
       }
 
       this.currentCommand = '';
-      this.$nextTick(() => {
-        this.scrollToBottom();
-      });
+      this.$nextTick(this.scrollToBottom);
     },
     scrollToBottom() {
-      if (this.$refs.screenRef) {
-        this.$refs.screenRef.scrollTop = this.$refs.screenRef.scrollHeight;
-      }
+      const screen = this.$refs.screenRef;
+      if (screen) screen.scrollTop = screen.scrollHeight;
     },
     handleCommand(cmd) {
       switch (cmd) {
@@ -208,60 +203,60 @@ export default {
 </div>`;
 
         case 'whoami':
-          return `<span class="text-cyan">abishek.v</span> — Software Engineer at Securden · backend &amp; security · open to new roles`;
+          return `<span class="t-cyan">abishek</span> — Software Engineer at Securden · backend &amp; security · open to new roles`;
 
         case 'experience':
           return `
-<div class="exp-output">
-  <p><strong class="text-green">Securden</strong> · Software Engineer (Full-time) · Mar 2024 – Present · Chennai</p>
-  <p class="text-muted">Privileged Access Management · Identity · DevOps secrets</p>
+<div class="block">
+  <p><strong class="t-green">Securden</strong> · Software Engineer (Full-time) · Mar 2024 – Present · Chennai</p>
+  <p class="t-muted">Privileged Access Management · Identity · DevOps secrets</p>
   <p>- Built Self-Service Password Reset (SSPR) from scratch (Active Directory, Entra ID, Google Workspace).</p>
   <p>- Added delta sync for Microsoft Entra ID; built REST APIs for JIT privileged access in Password Vault.</p>
   <p>- Built secrets plugins for Terraform, Chef, Puppet, Jenkins and Ansible with 3,900+ public downloads.</p>
   <br />
-  <p><strong class="text-green">DAAT</strong> · Software Engineer (Part-time) · May 2022 – Feb 2024</p>
+  <p><strong class="t-green">DAAT</strong> · Software Engineer (Part-time) · May 2022 – Feb 2024</p>
   <p>- Rebuilt company brand website; built and delivered client web projects.</p>
   <p>- Built internal project management tool solo for task tracking and team collaboration.</p>
   <br />
-  <p><strong class="text-green">Madras Defence Academy</strong> · Web Developer Intern · Nov 2021 – Jan 2022</p>
+  <p><strong class="t-green">Madras Defence Academy</strong> · Web Developer Intern · Nov 2021 – Jan 2022</p>
   <p>- Built learning portal in React for onboarding, materials and discussion forum.</p>
   <br />
-  <p><strong class="text-green">ROOK</strong> · Web Developer (Part-time) · Aug 2021 – May 2022 (Intern Jan–Aug 2021)</p>
+  <p><strong class="t-green">ROOK</strong> · Web Developer (Part-time) · Aug 2021 – May 2022</p>
   <p>- Built websites with Python, Django, JavaScript and SQL; modernised brand interfaces.</p>
 </div>`;
 
         case 'plugins':
           return `
-<div class="plugins-output">
-  <p><strong class="text-yellow">Public DevOps Secrets Plugins</strong> (3,900+ total downloads):</p>
-  <p>• <a href="https://registry.terraform.io/providers/SecurdenDevOps/securden/latest" target="_blank" class="term-link">Terraform provider</a> (Go, Terraform Registry): 2,526 downloads across 9 versions</p>
-  <p>• <a href="https://forge.puppet.com/modules/securden/securden" target="_blank" class="term-link">Puppet module</a> (Puppet, Puppet Forge): 756 downloads</p>
-  <p>• <a href="https://rubygems.org/gems/securden" target="_blank" class="term-link">Chef gem</a> (Ruby, RubyGems): 664 downloads</p>
-  <p>• Jenkins plugin (Java, Maven): Bundled with Securden</p>
-  <p>• Ansible plugin (Python): Bundled with Securden</p>
+<div class="block">
+  <p><strong class="t-brass">Public DevOps secrets plugins</strong> (3,900+ total downloads):</p>
+  <p>• <a href="https://registry.terraform.io/providers/SecurdenDevOps/securden/latest" target="_blank" rel="noopener noreferrer" class="t-link">Terraform provider</a> (Go, Terraform Registry): 2,526 downloads across 9 versions</p>
+  <p>• <a href="https://forge.puppet.com/modules/securden/securden" target="_blank" rel="noopener noreferrer" class="t-link">Puppet module</a> (Puppet, Puppet Forge): 756 downloads</p>
+  <p>• <a href="https://rubygems.org/gems/securden" target="_blank" rel="noopener noreferrer" class="t-link">Chef gem</a> (Ruby, RubyGems): 664 downloads</p>
+  <p>• Jenkins plugin (Java, Maven): bundled with Securden</p>
+  <p>• Ansible plugin (Python): bundled with Securden</p>
 </div>`;
 
         case 'projects':
           return `
-<div class="projects-output">
-  <p>• <strong class="text-cyan">Portfolio Manager</strong> [Live] — Headless CMS with API keys, visitor analytics &amp; contact inbox. <a href="https://admin.abishek.in" target="_blank" class="term-link">admin.abishek.in</a> · <a href="https://github.com/abishekvp/portfolio-admin" target="_blank" class="term-link">GitHub</a></p>
-  <p>• <strong class="text-cyan">Family Finance</strong> [Live] — Shared &amp; private household ledgers with RBAC &amp; PWA. <a href="https://finance.abishek.in" target="_blank" class="term-link">finance.abishek.in</a> · <a href="https://github.com/abishekvp/family-finance" target="_blank" class="term-link">GitHub</a></p>
-  <p>• <strong class="text-cyan">GrantBase</strong> [Academic · SIH 2022 Winner] — Automated grant calls collection &amp; alerts. <a href="https://github.com/abishekvp/SIH_DR715" target="_blank" class="term-link">GitHub</a></p>
-  <p>• <strong class="text-cyan">OASIS records automation</strong> [Academic] — Reads Excel records &amp; populates college OASIS portal. <a href="https://github.com/abishekvp/Web-Automation-Streamlining-OASIS-Web-Portal" target="_blank" class="term-link">GitHub</a></p>
-  <p>• <strong class="text-cyan">LegalTech</strong> [Academic] — Digital case-record management for lawyers &amp; advocate discovery. <a href="https://github.com/abishekvp/legaltech" target="_blank" class="term-link">GitHub</a></p>
+<div class="block">
+  <p>• <strong class="t-cyan">Notify</strong> [Live] — One handle, multi-channel notification router. Consent-first delivery, group handles, quiet hours, interactive yes/no prompts, retries and delivery receipts. <a href="https://one-notifi.vercel.app/" target="_blank" rel="noopener noreferrer" class="t-link">one-notifi.vercel.app</a></p>
+  <p>• <strong class="t-cyan">Family Finance</strong> [Live] — Shared &amp; private household ledgers with RBAC &amp; PWA. <a href="https://finance.abishek.in" target="_blank" rel="noopener noreferrer" class="t-link">finance.abishek.in</a> · <a href="https://github.com/abishekvp/family-finance" target="_blank" rel="noopener noreferrer" class="t-link">GitHub</a></p>
+  <p>• <strong class="t-cyan">GrantBase</strong> [Academic · SIH 2022 winner] — Automated grant calls collection &amp; alerts. <a href="https://github.com/abishekvp/SIH_DR715" target="_blank" rel="noopener noreferrer" class="t-link">GitHub</a></p>
+  <p>• <strong class="t-cyan">OASIS records automation</strong> [Academic] — Reads Excel records &amp; populates college OASIS portal. <a href="https://github.com/abishekvp/Web-Automation-Streamlining-OASIS-Web-Portal" target="_blank" rel="noopener noreferrer" class="t-link">GitHub</a></p>
+  <p>• <strong class="t-cyan">LegalTech</strong> [Academic] — Digital case-record management for lawyers &amp; advocate discovery. <a href="https://github.com/abishekvp/legaltech" target="_blank" rel="noopener noreferrer" class="t-link">GitHub</a></p>
 </div>`;
 
         case 'contact':
           return `
-<div class="contact-output">
-  <p>• <strong>Email:</strong> <a href="mailto:abirajvikram@gmail.com" class="term-link">abirajvikram@gmail.com</a></p>
-  <p>• <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/abishek-v-p/" target="_blank" class="term-link">linkedin.com/in/abishek-v-p</a></p>
-  <p>• <strong>GitHub:</strong> <a href="https://github.com/abishekvp" target="_blank" class="term-link">github.com/abishekvp</a></p>
-  <p>• <strong>Web Form:</strong> Scroll to <a href="#contact" class="term-link">#contact</a> to send a direct message.</p>
+<div class="block">
+  <p>• <strong>Email:</strong> <a href="mailto:abirajvikram@gmail.com" class="t-link">abirajvikram@gmail.com</a></p>
+  <p>• <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/abishek-v-p/" target="_blank" rel="noopener noreferrer" class="t-link">linkedin.com/in/abishek-v-p</a></p>
+  <p>• <strong>GitHub:</strong> <a href="https://github.com/abishekvp" target="_blank" rel="noopener noreferrer" class="t-link">github.com/abishekvp</a></p>
+  <p>• <strong>Web form:</strong> jump to <a href="#contact" class="t-link">#contact</a> to send a message.</p>
 </div>`;
 
         default:
-          return `<span class="text-red">zsh: command not found: ${esc(cmd)}</span>. Type <span class="cmd-pill">help</span> for available commands.`;
+          return `<span class="t-red">zsh: command not found: ${esc(cmd)}</span>. Type <span class="pill">help</span> for available commands.`;
       }
     },
   },
@@ -269,253 +264,285 @@ export default {
 </script>
 
 <style scoped>
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.terminal-container {
+.terminal {
   width: 100%;
-  max-width: 980px;
+  max-width: 100%;
   margin: 0 auto;
-  border-radius: var(--radius-lg);
+  background: var(--term-bg);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  background: rgba(10, 15, 28, 0.88);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(16, 185, 129, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
-.terminal-header {
+/* ------------------------------------------------------------- Titlebar -- */
+
+.terminal-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1.25rem;
-  background: rgba(15, 23, 42, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  background: var(--term-bg-2);
+  border-bottom: 1px solid var(--term-line);
 }
 
-.terminal-dots {
+.dots {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.4rem;
+  flex-shrink: 0;
 }
 
-.terminal-dot {
-  width: 11px;
-  height: 11px;
+.dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
   transition: transform var(--transition-fast);
 }
 
-.terminal-dot:hover {
-  transform: scale(1.15);
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 
-.terminal-dot.red { background: #ef4444; }
-.terminal-dot.yellow { background: #f59e0b; }
-.terminal-dot.green { background: #10b981; }
-
-.terminal-title {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
+.dot:hover {
+  transform: scale(1.2);
 }
 
-.terminal-user {
-  color: #10b981;
+.dot-red { background: #c46a5a; }
+.dot-yellow { background: #c9a227; }
+.dot-green { background: #6a9b7a; }
+
+.bar-title {
+  flex: 1;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--term-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.terminal-path {
-  color: #38bdf8;
-}
-
-.terminal-status {
+.bar-status {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: #10b981;
-  letter-spacing: 0.05em;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--term-muted);
+  flex-shrink: 0;
 }
 
-.status-indicator {
-  width: 7px;
-  height: 7px;
+.bar-dot {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  background: var(--term-accent);
 }
+
+/* --------------------------------------------------------------- Screen -- */
 
 .terminal-screen {
   height: 380px;
   overflow-y: auto;
   padding: 1.25rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--term-ink);
+  scrollbar-width: thin;
 }
 
-.ascii-banner {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  line-height: 1.15;
-  color: #10b981;
-  margin-bottom: 0.75rem;
-  user-select: none;
+.welcome {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--term-line);
 }
 
-.welcome-text {
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
+.welcome-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--term-ink);
+}
+
+.welcome-role {
+  font-size: 0.72rem;
+  color: var(--term-muted);
+  margin-top: 0.2rem;
 }
 
 .welcome-hint {
-  font-size: 0.82rem;
-  color: var(--color-text-muted);
-  margin-bottom: 1.25rem;
+  font-size: 0.72rem;
+  color: var(--term-muted);
+  margin-top: 0.6rem;
 }
 
-.cmd-pill {
+.pill {
   display: inline-block;
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-sm);
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  font-weight: 600;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--term-line);
+  border-radius: 2px;
+  color: var(--term-accent);
 }
 
-.history-item {
+.entry {
   margin-bottom: 0.85rem;
 }
 
-.history-cmd-line,
-.terminal-input-line {
+.cmd-line,
+.input-line {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
 }
 
-.prompt-user {
-  color: #10b981;
-  font-weight: 600;
+.prompt {
+  color: var(--term-accent);
+  flex-shrink: 0;
+  font-size: 0.78rem;
 }
 
-.prompt-path {
-  color: #38bdf8;
+.cmd-text {
+  color: var(--term-ink);
+  font-weight: 500;
 }
 
-.history-command {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.history-output {
+.output {
   margin-top: 0.35rem;
-  margin-left: 0.5rem;
   padding-left: 0.75rem;
-  border-left: 2px solid rgba(16, 185, 129, 0.3);
-  color: var(--color-text-primary);
+  border-left: 1px solid var(--term-line);
+  color: var(--term-ink);
+  overflow-wrap: anywhere;
 }
 
-.terminal-input-line {
+.input-line {
   margin-top: 0.5rem;
 }
 
-.terminal-input {
-  flex-grow: 1;
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
   background: transparent;
   border: none;
-  outline: none;
-  color: #ffffff;
+  color: var(--term-ink);
+  caret-color: var(--term-accent);
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
 }
 
-.cursor-blink {
-  display: inline-block;
-  width: 8px;
-  height: 15px;
-  background: #10b981;
-  animation: blink 1s infinite;
+.input:focus-visible {
+  outline: 2px solid var(--term-accent);
+  outline-offset: 4px;
 }
 
-@keyframes blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+.input::placeholder {
+  color: var(--term-muted);
+  opacity: 0.7;
 }
 
-.terminal-chips {
+/* ---------------------------------------------------------------- Chips -- */
+
+.chips {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: rgba(15, 23, 42, 0.75);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 0.4rem 0.5rem;
+  padding: 0.7rem 1rem;
+  background: var(--term-bg-2);
+  border-top: 1px solid var(--term-line);
 }
 
 .chips-label {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--term-muted);
+  margin-right: 0.25rem;
 }
 
-.chip-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
+.chip {
   padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--term-line);
+  border-radius: 2px;
+  color: var(--term-muted);
+  font-size: 0.66rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
-.chip-btn:hover {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  border-color: rgba(16, 185, 129, 0.3);
+.chip:hover {
+  color: var(--term-accent);
+  border-color: var(--term-accent);
+  background: rgba(169, 216, 189, 0.08);
 }
 
-/* Modal view adjustments */
-.terminal-modal-view {
-  max-width: 100%;
-  box-shadow: none;
+/* --------------------------------------------------------------- Modal --- */
+
+.is-modal .terminal-screen {
+  height: 52vh;
 }
 
-.terminal-modal-view .terminal-screen {
-  height: 50vh;
+.is-modal {
+  border-color: rgba(233, 228, 214, 0.28);
 }
 
-:deep(.text-cyan) { color: #38bdf8; }
-:deep(.text-green) { color: #10b981; }
-:deep(.text-yellow) { color: #f59e0b; }
-:deep(.text-red) { color: #ef4444; }
-:deep(.text-muted) { color: var(--color-text-muted); }
-:deep(.term-link) {
-  color: #38bdf8;
+/* --------------------------------------------------------- Output marks -- */
+
+:deep(.t-cyan) { color: var(--term-accent-2); }
+:deep(.t-green) { color: var(--term-accent); }
+:deep(.t-brass) { color: #d6b667; }
+:deep(.t-red) { color: #e08573; }
+:deep(.t-muted) { color: var(--term-muted); }
+
+:deep(.t-link) {
+  color: var(--term-accent-2);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
+
 :deep(.cmd-table) {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
+
 :deep(.cmd-name) {
   display: inline-block;
-  width: 95px;
-  color: #10b981;
-  font-weight: 600;
+  width: 92px;
+  color: var(--term-accent);
+}
+
+:deep(.block p) {
+  color: var(--term-ink);
 }
 
 @media (max-width: 640px) {
-  .ascii-banner {
+  .terminal-screen {
+    height: 330px;
+    padding: 1rem;
+    font-size: 0.78rem;
+  }
+
+  .bar-title {
     display: none;
   }
 
-  .terminal-screen {
-    height: 320px;
+  .chips {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .chip {
+    padding: 0.35rem 0.6rem;
   }
 }
 </style>

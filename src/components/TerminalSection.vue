@@ -1,15 +1,12 @@
 <template>
-  <section v-if="data.visible" id="terminal-section" class="section terminal-section">
+  <section id="terminal-section" class="section terminal-section">
     <div class="container">
-      <div class="section-title">
-        <div class="code-badge mb-2">
-          <span>{{ data.badge }}</span>
-        </div>
-        <h2 v-html="data.sectionTitle"></h2>
-        <p class="text-secondary">
-          {{ data.sectionSubtitle }}
-        </p>
-      </div>
+      <SectionHeading
+        eyebrow="CLI"
+        :title="terminal.heading"
+        :accent="terminal.accent"
+        :subtitle="terminal.subtitle"
+      />
 
       <InteractiveTerminal />
     </div>
@@ -17,30 +14,22 @@
 </template>
 
 <script>
+import SectionHeading from './SectionHeading.vue';
 import InteractiveTerminal from './InteractiveTerminal.vue';
-import { portfolioStore } from '../services/portfolioService';
+import { terminal } from '../data/content';
 
 export default {
   name: 'TerminalSection',
-  components: {
-    InteractiveTerminal
+  components: { SectionHeading, InteractiveTerminal },
+  data() {
+    return { terminal };
   },
-  computed: {
-    data() {
-      return portfolioStore.terminal;
-    }
-  }
 };
 </script>
 
 <style scoped>
 .terminal-section {
   position: relative;
-  z-index: 2;
-  padding: var(--spacing-2xl) 0;
-}
-
-.mb-2 {
-  margin-bottom: 0.75rem;
+  padding-block: var(--section-y);
 }
 </style>

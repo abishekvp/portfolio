@@ -1,264 +1,183 @@
 <template>
-  <section v-if="contactData.visible" id="contact" class="section contact-section">
+  <section id="contact" class="section section--tint contact">
     <div class="container">
-      <div class="section-title">
-        <div class="code-badge mb-2">
-          <span>{{ contactData.badge || '// CONTACT' }}</span>
-        </div>
-        <h2 v-html="contactData.sectionTitle || 'Let&rsquo;s <span class=\'gradient-text\'>talk</span>'"></h2>
-        <p class="text-secondary">{{ contactData.sectionSubtitle || 'Open to backend and security engineering roles.' }}</p>
-      </div>
+      <SectionHeading
+        index="06"
+        eyebrow="Contact"
+        :title="contact.heading"
+        :accent="contact.accent"
+        :subtitle="contact.subtitle"
+      />
 
       <div class="contact-grid">
-        <!-- Left: Interactive Message Form -->
-        <div class="contact-form-card glass-card">
-          <div class="terminal-dots mb-3">
-            <span class="terminal-dot red"></span>
-            <span class="terminal-dot yellow"></span>
-            <span class="terminal-dot green"></span>
-            <span class="terminal-tag ml-auto">send_message.sh</span>
+        <div class="contact-form-panel" data-reveal>
+          <div class="panel-head">
+            <h3 class="panel-title">{{ contact.formHeading }}</h3>
+            <p class="panel-sub">{{ contact.formSubheading }}</p>
           </div>
 
-          <h3 class="form-heading">{{ contactData.formHeading || 'Send a message' }}</h3>
-          <p class="form-subheading">
-            {{ contactData.formSubheading || 'Hiring for backend, platform or security engineering? Send a message below or connect directly.' }}
-          </p>
-
-          <form
-            v-if="!formSubmitted"
-            data-abishek-contact
-            class="contact-form"
-            @submit.prevent="handleSubmit"
-          >
+          <form v-if="!submitted" class="contact-form" @submit.prevent="handleSubmit">
             <div class="form-row">
               <div class="form-group">
-                <label>Your Name *</label>
+                <label for="contact-name">Name</label>
                 <input
+                  id="contact-name"
+                  v-model="form.name"
                   type="text"
                   name="name"
-                  v-model="formData.name"
+                  autocomplete="name"
                   required
-                  placeholder="e.g. Alex Morgan"
-                  class="glass-input"
+                  placeholder="Alex Morgan"
                 />
               </div>
               <div class="form-group">
-                <label>Your Email *</label>
+                <label for="contact-email">Email</label>
                 <input
+                  id="contact-email"
+                  v-model="form.email"
                   type="email"
                   name="email"
-                  v-model="formData.email"
+                  autocomplete="email"
                   required
-                  placeholder="e.g. alex@example.com"
-                  class="glass-input"
+                  placeholder="alex@example.com"
                 />
               </div>
             </div>
 
             <div class="form-group">
-              <label>Message *</label>
+              <label for="contact-message">Message</label>
               <textarea
+                id="contact-message"
+                v-model="form.message"
                 name="message"
-                v-model="formData.message"
-                required
                 rows="5"
-                placeholder="Type your message here..."
-                class="glass-input"
+                required
+                placeholder="What are you building, and what would you like help with?"
               ></textarea>
             </div>
 
-            <!-- Honeypot field -->
-            <input
-              type="text"
-              name="website"
-              tabindex="-1"
-              autocomplete="off"
-              aria-hidden="true"
-              style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
-            />
-
-            <button type="submit" class="btn btn-primary submit-btn" :disabled="isSubmitting">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-              <span>{{ isSubmitting ? 'Sending...' : 'Send message' }}</span>
-            </button>
+            <div class="form-foot">
+              <button type="submit" class="btn btn-solid">
+                Open mail draft
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+              </button>
+              <p class="form-note mono">Opens your email client</p>
+            </div>
           </form>
 
-          <!-- Confirmation Message -->
-          <div v-else class="confirmation-box glass">
-            <div class="confirmation-icon">✓</div>
-            <h4 class="confirmation-title">Message Sent Successfully</h4>
-            <p class="confirmation-desc">
-              Thank you for reaching out! I have received your message and will get back to you shortly.
+          <div v-else class="sent" role="status" aria-live="polite">
+            <p class="sent-mark mono" aria-hidden="true">✓</p>
+            <h4 class="sent-title">Draft ready</h4>
+            <p class="sent-desc">
+              Your email app should now be open with the message filled in. If nothing happened,
+              use the link below.
             </p>
-            <button type="button" class="btn btn-glass btn-sm font-mono" @click="resetForm">
-              Send another message
-            </button>
+            <a :href="mailtoHref" class="btn btn-line btn-sm">Open draft again</a>
+            <button type="button" class="btn-quiet btn" @click="resetForm">Write another</button>
           </div>
         </div>
 
-        <!-- Right: Contact Methods & Socials -->
-        <div class="contact-info-col">
-          <div class="contact-info-card glass-card">
-            <h3 class="info-title">Let's talk</h3>
-            <p class="info-roles">
-              {{ contactData.intro || 'Hiring for backend, platform or security engineering? Send a message below, email me, or connect on LinkedIn.' }}
-            </p>
+        <aside class="contact-side" data-reveal>
+          <p class="side-intro">{{ contact.intro }}</p>
 
-            <div class="methods-list">
+          <ul class="methods">
+            <li v-for="method in contact.methods" :key="method.name">
               <a
-                v-for="method in contactMethods"
-                :key="method.name"
                 :href="method.link"
-                class="method-item glass"
+                class="method"
                 :target="method.link.startsWith('mailto:') ? undefined : '_blank'"
                 :rel="method.link.startsWith('mailto:') ? undefined : 'noopener noreferrer'"
               >
-                <div class="method-icon-circle">{{ method.icon }}</div>
-                <div class="method-text">
-                  <span class="method-name font-mono">{{ method.name }}</span>
-                  <span class="method-value">{{ method.value }}</span>
-                </div>
-                <span class="method-arrow">&rarr;</span>
+                <span class="method-name mono">{{ method.name }}</span>
+                <span class="method-value">{{ method.value }}</span>
+                <span class="method-arrow" aria-hidden="true">↗</span>
               </a>
-            </div>
+            </li>
+          </ul>
+
+          <div class="availability">
+            <span class="status status--live">{{ profile.availability }}</span>
+            <p class="availability-loc mono">{{ profile.location }}</p>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   </section>
 </template>
 
 <script>
-import { portfolioStore } from "../services/portfolioService";
+import SectionHeading from './SectionHeading.vue';
+import { contact, profile } from '../data/content';
 
 export default {
-  name: "ContactSection",
+  name: 'ContactSection',
+  components: { SectionHeading },
   data() {
     return {
-      formData: {
-        name: "",
-        email: "",
-        message: "",
-      },
-      isSubmitting: false,
-      formSubmitted: false,
+      contact,
+      profile,
+      form: { name: '', email: '', message: '' },
+      submitted: false,
+      mailtoHref: '',
     };
   },
-  computed: {
-    contactData() {
-      return portfolioStore.contact;
-    },
-    contactMethods() {
-      return [
-        {
-          name: "Email",
-          icon: "📧",
-          value: "abirajvikram@gmail.com",
-          link: "mailto:abirajvikram@gmail.com",
-        },
-        {
-          name: "LinkedIn",
-          icon: "💼",
-          value: "linkedin.com/in/abishek-v-p",
-          link: "https://www.linkedin.com/in/abishek-v-p/",
-        },
-        {
-          name: "GitHub",
-          icon: "💻",
-          value: "github.com/abishekvp",
-          link: "https://github.com/abishekvp",
-        },
-      ];
-    },
-  },
   methods: {
-    async handleSubmit(e) {
-      this.isSubmitting = true;
-      try {
-        const formEl = e.target;
-        // If the PortfolioManager SDK is loaded, it might intercept or post
-        const formData = new FormData(formEl);
-        const adminUrl = import.meta.env.VITE_ADMIN_URL || "";
-        if (adminUrl) {
-          try {
-            await fetch(`${adminUrl}/api/messages`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                name: this.formData.name,
-                email: this.formData.email,
-                message: this.formData.message,
-              }),
-            });
-          } catch (netErr) {
-            console.log("Direct API message post handled", netErr);
-          }
-        }
-      } catch (err) {
-        console.error("Submission error:", err);
-      } finally {
-        this.isSubmitting = false;
-        this.formSubmitted = true;
-      }
+    handleSubmit() {
+      const subject = encodeURIComponent(
+        `Portfolio enquiry from ${this.form.name || 'a visitor'}`
+      );
+      const body = encodeURIComponent(
+        `${this.form.message}\n\n— ${this.form.name}\n${this.form.email}`
+      );
+      this.mailtoHref = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+      window.location.href = this.mailtoHref;
+      this.submitted = true;
     },
     resetForm() {
-      this.formData = { name: "", email: "", message: "" };
-      this.formSubmitted = false;
+      this.form = { name: '', email: '', message: '' };
+      this.submitted = false;
     },
   },
 };
 </script>
 
 <style scoped>
-.contact-section {
-  position: relative;
-  z-index: 1;
-  padding-bottom: var(--spacing-xl);
-}
-
-.mb-2 { margin-bottom: 0.75rem; }
-.mb-3 { margin-bottom: 1rem; }
-.ml-auto { margin-left: auto; }
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.terminal-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
 .contact-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: var(--spacing-2xl);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: start;
 }
 
-/* Left Form Card */
-.contact-form-card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid var(--glass-border);
-  padding: var(--spacing-xl);
-  border-radius: var(--radius-lg);
+/* ----------------------------------------------------------------- Form -- */
+
+.contact-form-panel {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
 }
 
-.form-heading {
-  font-size: 1.4rem;
-  margin-bottom: 0.35rem;
-  color: var(--color-text-primary);
-}
-
-.form-subheading {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
+.panel-head {
+  padding-bottom: 1.35rem;
   margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-title {
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.02em;
+}
+
+.panel-sub {
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 0.4rem;
+  max-width: 52ch;
 }
 
 .contact-form {
@@ -269,7 +188,7 @@ export default {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -277,187 +196,222 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
 }
 
 .form-group label {
-  font-size: 0.8rem;
   font-family: var(--font-mono);
-  color: var(--color-text-secondary);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.glass-input {
+.form-group input,
+.form-group textarea {
   width: 100%;
-  padding: 0.8rem 1rem;
-  background: rgba(10, 15, 28, 0.6);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-family: inherit;
-  font-size: 0.95rem;
-  transition: all var(--transition-fast);
+  padding: 0.75rem 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.glass-input:focus {
+.form-group textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
   outline: none;
-  border-color: var(--color-accent-primary);
-  box-shadow: 0 0 15px rgba(14, 165, 233, 0.25);
-  background: rgba(10, 15, 28, 0.85);
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.submit-btn {
-  display: inline-flex;
+.form-foot {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: flex-start;
-  margin-top: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.35rem;
 }
 
-.submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.form-note {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-/* Confirmation Box */
-.confirmation-box {
+/* ----------------------------------------------------------------- Sent -- */
+
+.sent {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 2.5rem 1.5rem;
-  border-radius: var(--radius-md);
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.25rem 0 0.5rem;
 }
 
-.confirmation-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #10b981;
-  color: #fff;
+.sent-mark {
   display: grid;
   place-items: center;
-  font-size: 1.6rem;
-  font-weight: bold;
-  margin-bottom: 1rem;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
-}
-
-.confirmation-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin-bottom: 0.5rem;
-}
-
-.confirmation-desc {
-  font-size: 0.95rem;
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  max-width: 440px;
-  margin-bottom: 1.5rem;
-}
-
-.btn-sm {
-  padding: 0.45rem 1rem;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
   font-size: 0.85rem;
 }
 
-/* Right Info Card */
-.contact-info-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
-.contact-info-card {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid var(--glass-border);
-  padding: var(--spacing-xl);
-  border-radius: var(--radius-lg);
-}
-
-.info-title {
-  font-size: 1.35rem;
-  color: var(--color-text-primary);
-  margin-bottom: 0.5rem;
-}
-
-.info-roles {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  margin-bottom: 1.5rem;
-}
-
-.methods-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.method-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.15rem;
-  border-radius: var(--radius-md);
-  background: rgba(10, 15, 28, 0.55);
-  border: 1px solid var(--glass-border);
-  text-decoration: none;
-  transition: all var(--transition-fast);
-}
-
-.method-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--glass-border-hover);
-  transform: translateX(4px);
-}
-
-.method-icon-circle {
+.sent-title {
   font-size: 1.25rem;
+  letter-spacing: -0.015em;
 }
 
-.method-text {
+.sent-desc {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 46ch;
+  margin-bottom: 0.35rem;
+}
+
+.sent .btn-quiet {
+  padding: 0.65rem 0;
+  font-size: 0.66rem;
+}
+
+/* ----------------------------------------------------------------- Side -- */
+
+.contact-side {
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  gap: 1.75rem;
+  padding-left: clamp(0rem, 2vw, 1.75rem);
+  border-left: 1px solid var(--line);
+}
+
+.side-intro {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.methods {
+  display: flex;
+  flex-direction: column;
+}
+
+.method {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.methods li:first-child .method {
+  border-top: 1px solid var(--line);
 }
 
 .method-name {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .method-value {
-  font-size: 0.92rem;
-  color: var(--color-text-primary);
-  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .method-arrow {
-  color: var(--color-text-muted);
-  font-size: 1.1rem;
-  transition: transform var(--transition-fast);
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: transform var(--transition-fast), color var(--transition-fast);
 }
 
-.method-item:hover .method-arrow {
-  transform: translateX(3px);
-  color: var(--color-accent-primary);
+.method:hover .method-value,
+.method:hover .method-arrow {
+  color: var(--accent);
 }
+
+.method:hover .method-arrow {
+  transform: translate(2px, -2px);
+}
+
+.availability {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.availability-loc {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ Responsive -- */
 
 @media (max-width: 900px) {
   .contact-grid {
     grid-template-columns: 1fr;
   }
 
+  .contact-side {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 1.75rem;
+  }
+}
+
+@media (max-width: 560px) {
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .form-foot {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-foot .btn {
+    width: 100%;
+  }
+
+  .method {
+    grid-template-columns: 1fr auto;
+    gap: 0.15rem 0.75rem;
+  }
+
+  .method-name {
+    grid-column: 1 / -1;
   }
 }
 </style>
