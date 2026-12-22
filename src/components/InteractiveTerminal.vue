@@ -29,8 +29,8 @@
  \_| |_(_)\____/ \___/\____/\_| |_|____/\_| \_/
         </pre>
         <p class="welcome-text font-mono">
-          <strong class="text-accent">Abishek V</strong> — Software Engineer, Backend &amp; Security<br />
-          {{ store.terminal.welcomeSubtitle || 'Software Engineer at Securden · backend & security · open to new roles' }}
+          <strong class="text-accent">Abishek</strong> — Software Engineer, Products, Automation &amp; Security<br />
+          {{ store.terminal.welcomeSubtitle || 'Software engineer · Web products, automation and identity security' }}
         </p>
         <p class="welcome-hint font-mono">
           Type <span class="cmd-pill">help</span> to view available commands or click the shortcut chips below.
@@ -109,7 +109,7 @@ export default {
       history: [
         {
           command: 'whoami',
-          output: `<span class="text-cyan">abishek.v</span> — Software Engineer at Securden · backend &amp; security · open to new roles`,
+          output: `<span class="text-cyan">Abishek</span> — Software engineer · Web products, automation and identity security`,
         },
       ],
       quickChips: [
@@ -199,7 +199,7 @@ export default {
         case 'help':
           return `
 <div class="cmd-table">
-  <div><span class="cmd-name">whoami</span> — Identity, target role &amp; current focus</div>
+  <div><span class="cmd-name">whoami</span> — Background and current focus</div>
   <div><span class="cmd-name">experience</span> — Professional employment &amp; engineering milestones</div>
   <div><span class="cmd-name">plugins</span> — Public DevOps secrets plugins &amp; 3,900+ downloads</div>
   <div><span class="cmd-name">projects</span> — Live SaaS platforms &amp; academic builds</div>
@@ -208,7 +208,7 @@ export default {
 </div>`;
 
         case 'whoami':
-          return `<span class="text-cyan">abishek.v</span> — Software Engineer at Securden · backend &amp; security · open to new roles`;
+          return `<span class="text-cyan">Abishek</span> — Software engineer · Web products, automation and identity security`;
 
         case 'experience':
           return `
