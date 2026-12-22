@@ -85,6 +85,11 @@ export default {
   align-items: center;
 }
 
+/* Reduce hero container width for a more focused center look */
+.hero .container {
+  max-width: 75%;
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
