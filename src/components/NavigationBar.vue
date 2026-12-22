@@ -6,7 +6,7 @@
       <a href="#home" class="mobile-brand" @click="handleNavClick('home')">
         <span class="pulse-dot"></span>
         <span class="brand-title-text font-mono">
-          <span class="terminal-prompt">$</span> {{ brandFirst }}.<span class="gradient-text">{{ brandAccent }}</span>
+          <span class="terminal-prompt">$</span> <span class="gradient-text">{{ brandFirst }}</span>
         </span>
       </a>
 
@@ -183,9 +183,6 @@ export default {
   computed: {
     brandFirst() {
       return portfolioStore.hero?.nameFirst || "Abishek";
-    },
-    brandAccent() {
-      return portfolioStore.hero?.nameAccent || "V";
     },
     currentThemeLabel() {
       const t = this.themes.find((th) => th.id === this.currentTheme);
