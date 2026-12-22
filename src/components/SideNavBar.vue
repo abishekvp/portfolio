@@ -8,11 +8,11 @@
       @mouseenter="isHovered = true"
       @mouseleave="handleMouseLeave"
     >
-      <!-- Brand / Logo indicator: 'A' badge in collapsed state, full 'Abishek V' in expanded state -->
-      <a href="#home" class="dock-brand" title="Abishek V — Home" @click="handleNavClick('home')">
+      <!-- Brand / Logo indicator: 'A' badge in collapsed state, full 'Abishek' in expanded state -->
+      <a href="#home" class="dock-brand" title="Abishek — Home" @click="handleNavClick('home')">
         <span class="brand-badge">A</span>
         <span class="dock-label brand-title">
-          {{ brandFirst }} <span class="gradient-text">{{ brandAccent }}</span>
+          <span class="gradient-text">{{ brandFirst }}</span>
         </span>
       </a>
 
@@ -163,9 +163,6 @@ export default {
     brandFirst() {
       return portfolioStore.hero?.nameFirst || 'Abishek';
     },
-    brandAccent() {
-      return portfolioStore.hero?.nameAccent || 'V';
-    },
     currentThemeColor() {
       const t = this.themes.find(th => th.id === this.currentTheme);
       return t ? t.color : '#0ea5e9';
@@ -304,7 +301,7 @@ export default {
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px var(--color-glow-1);
 }
 
-/* Brand Section: 'A' badge + full unfragmented name 'Abishek V' in separate text format */
+/* Brand Section: 'A' badge + full unfragmented name 'Abishek' in separate text format */
 .dock-brand {
   position: relative;
   display: flex;
