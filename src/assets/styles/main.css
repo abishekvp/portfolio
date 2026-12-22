@@ -59,7 +59,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Metrics */
-  --maxw: 100%;
+  --maxw: 90%;
   --gutter: clamp(1.15rem, 4vw, 2.5rem);
   --header-h: 74px;
   --section-y: clamp(4.5rem, 9vw, 8rem);
