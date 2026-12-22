@@ -2,19 +2,19 @@
 import heroImage from '../assets/img/abi.jpg';
 
 export const hero = {
-  badge: '// SOFTWARE ENGINEER · BACKEND & SECURITY',
+  badge: '// SOFTWARE ENGINEER · PRODUCT BUILDER · MENTOR',
   nameFirst: 'Abishek',
-  nameAccent: 'V',
-  tagline: 'I build identity, privileged access and secrets infrastructure for enterprise security software.',
+  nameAccent: '',
+  tagline: 'I build web products and automate the work that slows teams down.',
   description:
-    'Software Engineer at Securden since 2024. I built a Self-Service Password Reset platform from scratch, connected it to Active Directory, Microsoft Entra ID and Google Workspace, and shipped secrets plugins for Terraform, Puppet and Chef with 3,900+ public downloads. Open to backend and security engineering roles.',
+    'I help founders launch their first product and teams improve the software they already use. From customer portals to secure sign-in and API integrations, I can help you decide what to build and take it live.',
   highlights: [
     { icon: '🛡️', value: 'Identity & PAM', label: 'Password self-service, JIT access APIs, directory sync' },
     { icon: '⚙️', value: 'DevOps Secrets Plugins', label: 'Terraform · Puppet · Chef · Jenkins · Ansible' },
-    { icon: '🚀', value: 'Live Side Projects', label: 'Portfolio Manager · Family Finance' },
+    { icon: '🚀', value: 'Products', label: 'Portfolio Manager · Family Finance' },
   ],
-  primaryCta: { label: 'View Experience', href: '#experience' },
-  secondaryCta: null,
+  primaryCta: { label: 'Discuss a project', href: '#contact' },
+  secondaryCta: { label: 'Explore my work', href: '#projects' },
   terminalLabel: 'Launch Terminal CLI',
   portrait: heroImage,
   portraitTag: 'Software Engineer · Backend & Security',
