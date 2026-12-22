@@ -284,8 +284,9 @@ export const events = [
     venue: 'Ministry of Education & AICTE, Govt. of India',
     host: '',
     place: '',
+    highlight: 'Team 16185 - THE INEVITABLES',
     description:
-      'National winner for GrantBase — an automated platform collecting research grant calls across government portals with domain matching and deadline alerts.',
+      'National winner for GrantBase — an automated platform collecting research grant calls across government portals with domain matching and deadline alerts. Problem statement code: DR715. SIH 2022 Winner — Team 16185 - THE INEVITABLES.',
     images: [],
   },
 ];

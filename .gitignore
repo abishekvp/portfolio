@@ -69,3 +69,8 @@ node_modules/
 .dataconnect
 
 dist/
+.vercel
+
+Abishek-V-Resume.pdf
+applications/
+job-applications.md
